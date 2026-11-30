@@ -2250,3 +2250,28 @@ margin-right: auto;
 #tabLifeforms[data-race="kaelesh"] .lf-bonuses { border-color: rgba(176, 122, 255, 0.35); }
 html.perf-mode .tab-panels { overscroll-behavior: contain; scroll-behavior: auto; }
 .exp-grid .exp-field--filler { display: contents; }
+
+.cost-table tbody td img.icon,
+#shipsTable tbody td img.icon,
+#defenseTable tbody td img.icon,
+.houses-table thead th .icon {
+  width: 28px !important;
+  height: 28px !important;
+}
+.cost-table tbody td img.icon,
+#shipsTable tbody td img.icon,
+#defenseTable tbody td img.icon {
+  margin-right: 8px;
+  vertical-align: -5px;
+}
+:is(#lf-ships-bonuses, #data-table .first-column) img.icon {
+  width: 28px !important;
+  height: 28px !important;
+}
+.cost-table tbody td .icon-fallback,
+#shipsTable tbody td .icon-fallback,
+#defenseTable tbody td .icon-fallback {
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+}
