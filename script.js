@@ -37,7 +37,7 @@ THEME: 'og_calc_theme_v1'
 };
 const SETTINGS_KEY = 'og_calc_settings_v1';
 const LEGACY_PERF_KEY = 'og_calc_perf_mode_v1';
-const IMG = { root: 'images/', buildings: 'images/buildings/', research: 'images/research/', ships: 'images/ships/', defense: 'images/defense/' };
+const IMG = { root: 'images/', buildings: 'images/buildings/', orion: 'images/Orion/', research: 'images/research/', ships: 'images/ships/', defense: 'images/defense/' };
 const LANGUAGES = {
 en: 'English', ru: 'Русский', de: 'Deutsch', pl: 'Polski', es: 'Español',
 fr: 'Français', it: 'Italiano', nl: 'Nederlands', sk: 'Slovenčina',
@@ -83,13 +83,13 @@ const MOON_BUILDINGS = [
 { id: 43, name: 'Ворота', img: 'jump_gate.png', base: { m: 2000000, c: 4000000, d: 2000000 }, factor: 2.0 }
 ];
 const ORION_BUILDINGS = [
-{ id: 46, name: 'Межгалактический центр оздоровления', img: 'ias_recovery_centre.png', base: { m: 75000, c: 52500, d: 22500 }, factor: 1.5 },
-{ id: 47, name: 'Лаборатория электролиза лития', img: 'ias_lithium_lab.png', base: { m: 52500, c: 37500, d: 37500 }, factor: 1.5 },
-{ id: 48, name: 'Переработчик металла', img: 'ias_metal_recycling.png', base: { m: 112500, c: 37500, d: 18000 }, factor: 1.5 },
-{ id: 49, name: 'Станция доводки кристалла', img: 'ias_crystal_finishing.png', base: { m: 37500, c: 67500, d: 27000 }, factor: 1.5 },
-{ id: 50, name: 'Центр анализа аномалий', img: 'ias_anomaly_analysis.png', base: { m: 67500, c: 37500, d: 22500 }, factor: 1.5 },
-{ id: 51, name: 'Дейтериевые цистерны высокого давления', img: 'ias_deuterium_tanks.png', base: { m: 30000, c: 37500, d: 45000 }, factor: 1.5 },
-{ id: 52, name: 'Конвертор катализаторов', img: 'ias_catalytic_converter.png', base: { m: 127500, c: 112500, d: 52500 }, factor: 1.5 }
+{ id: 46, name: 'Межгалактический центр оздоровления', img: 'intergalactic_recovery_centre.png', base: { m: 75000, c: 52500, d: 22500 }, factor: 1.5 },
+{ id: 47, name: 'Лаборатория электролиза лития', img: 'lithium_electrolysis_lab.png', base: { m: 52500, c: 37500, d: 37500 }, factor: 1.5 },
+{ id: 48, name: 'Переработчик металла', img: 'metal_recycling_unit.png', base: { m: 112500, c: 37500, d: 18000 }, factor: 1.5 },
+{ id: 49, name: 'Станция доводки кристалла', img: 'crystal_finishing_station.png', base: { m: 37500, c: 67500, d: 27000 }, factor: 1.5 },
+{ id: 50, name: 'Центр анализа аномалий', img: 'anomaly_analysis_centre.png', base: { m: 67500, c: 37500, d: 22500 }, factor: 1.5 },
+{ id: 51, name: 'Дейтериевые цистерны высокого давления', img: 'high_pressure_deuterium_tanks.png', base: { m: 30000, c: 37500, d: 45000 }, factor: 1.5 },
+{ id: 52, name: 'Конвертор катализаторов', img: 'catalytic_converter.png', base: { m: 127500, c: 112500, d: 52500 }, factor: 1.5 }
 ];
 const RESEARCH = [
 { img: 'spy.png', base: { m: 200, c: 1000, d: 200 }, factor: 2.0 },
@@ -480,6 +480,7 @@ function invalidateRows(tbody) {
 if (tbody) {
 tbody._rowsCache = null;
 cachedAggrRows = null;
+transportRowsCache = null;
 }
 }
 class LimitedCache {
@@ -907,7 +908,7 @@ ORION_BUILDINGS.forEach((b, i) => {
 frag.appendChild(createTableRow({
 index: i,
 name: normalizeLocalizedText(dict['orion_' + b.id] || b.name),
-iconPath: IMG.buildings + b.img,
+iconPath: IMG.orion + b.img,
 dataset: { buildingId: b.id },
 showPlanets: false
 }));
@@ -2041,7 +2042,7 @@ const d2 = clampCalc(sum.d * mult);
 if (m + c + d2 <= 0) return;
 const rawName = opts.orion ? (dict['orion_' + d.id] || d.name) : opts.moon ? (dict['moon_' + d.id] || d.name) : (names[bIdx] || '');
 rows.push({
-icon: (opts.research ? IMG.research : IMG.buildings) + d.img,
+icon: (opts.orion ? IMG.orion : opts.research ? IMG.research : IMG.buildings) + d.img,
 name: normalizeLocalizedText(rawName),
 from,
 to,
