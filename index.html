@@ -104,6 +104,7 @@
         <div class="building-subtabs">
           <button class="building-subtab-btn active" data-building-tab="planet" data-i18n="planetTab">🌍 Планета</button>
           <button class="building-subtab-btn" data-building-tab="moon" data-i18n="moonTab">🌙 Луна</button>
+          <button class="building-subtab-btn" data-building-tab="orion" data-i18n="orionTab">🌌 Orion</button>
         </div>
         <div id="planetBuildingsContent" class="building-subtab-content active">
           <table class="cost-table">
@@ -199,6 +200,52 @@
             </tfoot>
           </table>
         </div>
+        <div id="orionBuildingsContent" class="building-subtab-content">
+          <table class="cost-table">
+            <thead>
+              <tr>
+                <th class="name-cell" data-i18n="building">Постройка</th>
+                <th data-i18n="from">От</th>
+                <th data-i18n="to">До</th>
+                <th><span class="th-res"><img src="images/metal.png" alt=""></span><span data-i18n="metal">Металл</span></th>
+                <th><span class="th-res"><img src="images/crystal.png" alt=""></span><span data-i18n="crystal">Кристалл</span></th>
+                <th><span class="th-res"><img src="images/deuterium.png" alt=""></span><span data-i18n="deut">Дейтерий</span></th>
+                <th data-i18n="points">Очки</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyOrionBuildings"></tbody>
+            <tfoot>
+              <tr class="summary-row regular-total-row">
+                <td class="sum-label" data-i18n="total">Итого</td>
+                <td></td><td></td>
+                <td class="m"><span id="sumMetalO">0</span></td>
+                <td class="c"><span id="sumCrystalO">0</span></td>
+                <td class="d"><span id="sumDeutO">0</span></td>
+                <td class="p"><span id="sumPointsO">0</span></td>
+              </tr>
+              <tr class="total-metal-row regular-total-row">
+                <td class="sum-label" data-i18n="totalInMetal">Всего в металле</td>
+                <td></td><td></td>
+                <td class="m" colspan="3"><span id="sumTotalMetalO">0</span></td>
+                <td></td>
+              </tr>
+              <tr class="sum-all-tabs-row" style="display:none">
+                <td class="sum-label" data-i18n="sumAllTabs">Сумма по всем вкладкам</td>
+                <td></td><td></td>
+                <td class="m"><span class="val-metal sum-all-tabs-metal">0</span></td>
+                <td class="c"><span class="val-crystal sum-all-tabs-crystal">0</span></td>
+                <td class="d"><span class="val-deut sum-all-tabs-deut">0</span></td>
+                <td><span class="sum-all-tabs-points">0</span></td>
+              </tr>
+              <tr class="sum-all-tabs-total-row" style="display:none">
+                <td class="sum-label" data-i18n="totalInMetal">Всего в металле</td>
+                <td></td><td></td>
+                <td class="m" colspan="3"><span class="sum-all-tabs-total">0</span></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
 
       <div id="tabResearch" class="tab-content">
@@ -254,19 +301,69 @@
       </div>
 
       <div id="tabFleet" class="tab-content">
-        <table id="shipsTable" class="cost-table">
-          <thead>
-            <tr>
-              <th class="name-cell" data-i18n="ship">Корабль</th>
-              <th data-i18n="qty">Количество</th>
-              <th><span class="th-res"><img src="images/metal.png" alt=""></span><span data-i18n="metal">Металл</span></th>
-              <th><span class="th-res"><img src="images/crystal.png" alt=""></span><span data-i18n="crystal">Кристалл</span></th>
-              <th><span class="th-res"><img src="images/deuterium.png" alt=""></span><span data-i18n="deut">Дейтерий</span></th>
-              <th data-i18n="points">Очки</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="fleet-subtabs">
+          <button class="fleet-subtab-btn active" data-fleet-tab="fleet" data-i18n="fleetTabShips">🚀 Флот</button>
+          <button class="fleet-subtab-btn" data-fleet-tab="defense" data-i18n="fleetTabDefense">🛡 Оборона</button>
+        </div>
+        <div id="fleetShipsContent" class="fleet-subtab-content active">
+          <table id="shipsTable" class="cost-table">
+            <thead>
+              <tr>
+                <th class="name-cell" data-i18n="ship">Корабль</th>
+                <th data-i18n="qty">Количество</th>
+                <th><span class="th-res"><img src="images/metal.png" alt=""></span><span data-i18n="metal">Металл</span></th>
+                <th><span class="th-res"><img src="images/crystal.png" alt=""></span><span data-i18n="crystal">Кристалл</span></th>
+                <th><span class="th-res"><img src="images/deuterium.png" alt=""></span><span data-i18n="deut">Дейтерий</span></th>
+                <th data-i18n="points">Очки</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="fleetDefenseContent" class="fleet-subtab-content">
+          <table id="defenseTable" class="cost-table">
+            <thead>
+              <tr>
+                <th class="name-cell" data-i18n="fleetTabDefense">Оборона</th>
+                <th data-i18n="qty">Количество</th>
+                <th><span class="th-res"><img src="images/metal.png" alt=""></span><span data-i18n="metal">Металл</span></th>
+                <th><span class="th-res"><img src="images/crystal.png" alt=""></span><span data-i18n="crystal">Кристалл</span></th>
+                <th><span class="th-res"><img src="images/deuterium.png" alt=""></span><span data-i18n="deut">Дейтерий</span></th>
+                <th data-i18n="points">Очки</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDefense"></tbody>
+            <tfoot>
+              <tr class="summary-row regular-total-row">
+                <td class="sum-label" data-i18n="total">Итого</td>
+                <td></td>
+                <td class="m"><span id="sumMetalDef">0</span></td>
+                <td class="c"><span id="sumCrystalDef">0</span></td>
+                <td class="d"><span id="sumDeutDef">0</span></td>
+                <td class="p"><span id="sumPointsDef">0</span></td>
+              </tr>
+              <tr class="total-metal-row regular-total-row">
+                <td class="sum-label" data-i18n="totalInMetal">Всего в металле</td>
+                <td></td>
+                <td class="m" colspan="4"><span id="sumTotalMetalDef">0</span></td>
+              </tr>
+              <tr class="sum-all-tabs-row" style="display:none">
+                <td class="sum-label" data-i18n="sumAllTabs">Сумма по всем вкладкам</td>
+                <td></td>
+                <td class="m"><span class="val-metal sum-all-tabs-metal">0</span></td>
+                <td class="c"><span class="val-crystal sum-all-tabs-crystal">0</span></td>
+                <td class="d"><span class="val-deut sum-all-tabs-deut">0</span></td>
+                <td><span class="sum-all-tabs-points">0</span></td>
+              </tr>
+              <tr class="sum-all-tabs-total-row" style="display:none">
+                <td class="sum-label" data-i18n="totalInMetal">Всего в металле</td>
+                <td></td>
+                <td class="m" colspan="3"><span class="sum-all-tabs-total">0</span></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
 
       <div id="tabLifeforms" class="tab-content">
@@ -561,7 +658,7 @@
   </div>
 </div>
 
-<div class="revision-badge">v1.2.2</div>
+<div class="revision-badge">v1.3.0</div>
 
 <noscript><div class="nojs-banner">Для работы калькулятора необходим JavaScript.</div></noscript>
 

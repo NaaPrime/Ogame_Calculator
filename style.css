@@ -130,7 +130,7 @@ pointer-events: none;
 transform: translateZ(0);
 background: radial-gradient(ellipse at center, transparent 52%, rgba(2, 5, 12, 0.7) 100%);
 }
-:is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn, .zoom-controls button, .settings-toggle-btn) {
+:is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn, .fleet-subtab-btn, .zoom-controls button, .settings-toggle-btn) {
 font-family: var(--font-display);
 font-weight: 700;
 letter-spacing: 0.04em;
@@ -147,11 +147,11 @@ justify-content: center;
 gap: 8px;
 transition: transform var(--transition), filter var(--transition), box-shadow var(--transition), background var(--transition);
 }
-:is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn, .zoom-controls button, .settings-toggle-btn):hover {
+:is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn, .fleet-subtab-btn, .zoom-controls button, .settings-toggle-btn):hover {
 transform: translateY(-1px);
 filter: brightness(1.18) saturate(1.1);
 }
-:is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn, .zoom-controls button, .settings-toggle-btn):active {
+:is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn, .fleet-subtab-btn, .zoom-controls button, .settings-toggle-btn):active {
 transform: translateY(1px);
 box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
 }
@@ -182,6 +182,11 @@ border-color: var(--accent-hover);
 background: #12203a;
 }
 .settings-toggle-btn { position: static; margin-left: 4px; }
+.settings-toggle-btn.active {
+border-color: var(--accent-hover);
+background: #16294a;
+box-shadow: var(--shadow-btn), 0 0 12px rgba(47, 129, 247, 0.45);
+}
 .theme-select {
 height: 26px;
 min-width: 110px;
@@ -989,7 +994,6 @@ justify-content: space-between;
 gap: 12px;
 margin: 9px 0 11px;
 }
-.lf-top-row .lf-toolbar { margin: 0; }
 .lf-top-row .lf-select-wrap { margin-left: auto; flex: none; }
 .lf-toolbar {
 display: flex;
@@ -2039,6 +2043,72 @@ animation: none !important;
 margin-right: 8px;
 vertical-align: -5px;
 }
+.fleet-subtabs {
+display: flex;
+align-items: center;
+gap: 8px;
+margin: 2px 0 6px;
+width: fit-content;
+}
+.fleet-subtab-btn {
+width: 100px;
+height: 35px;
+padding: 0 8px;
+font-size: 11px;
+min-width: 0;
+flex: 0 0 auto;
+justify-content: center;
+white-space: nowrap;
+position: relative;
+overflow: hidden;
+border-color: rgba(255, 93, 93, 0.5);
+background: linear-gradient(180deg, rgba(255, 93, 93, 0.14), rgba(255, 93, 93, 0.05));
+}
+.fleet-subtab-btn::before {
+content: '';
+position: absolute;
+top: 0;
+left: -100%;
+width: 60%;
+height: 100%;
+background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+transition: left 0.4s ease;
+}
+.fleet-subtab-btn:hover::before { left: 120%; }
+.fleet-subtab-btn[data-fleet-tab="defense"] {
+border-color: rgba(94, 200, 255, 0.5);
+background: linear-gradient(180deg, rgba(94, 200, 255, 0.14), rgba(94, 200, 255, 0.05));
+}
+.fleet-subtab-btn.active {
+color: #ffb3b3;
+box-shadow: var(--shadow-btn), 0 0 14px rgba(255, 93, 93, 0.35);
+background: linear-gradient(180deg, rgba(255, 93, 93, 0.4), rgba(255, 93, 93, 0.14));
+text-shadow: 0 0 8px rgba(255, 179, 179, 0.8);
+}
+.fleet-subtab-btn[data-fleet-tab="defense"].active {
+color: var(--crystal-bright);
+box-shadow: var(--shadow-btn), 0 0 14px rgba(94, 200, 255, 0.35);
+background: linear-gradient(180deg, rgba(94, 200, 255, 0.4), rgba(94, 200, 255, 0.14));
+text-shadow: 0 0 8px rgba(165, 224, 255, 0.8);
+}
+.fleet-subtab-content:not(.active) { display: none; }
+.fleet-subtab-content.active { animation: fadeUp 0.2s ease; }
+.building-subtab-btn[data-building-tab="orion"] {
+border-color: rgba(176, 122, 255, 0.5);
+background: linear-gradient(180deg, rgba(176, 122, 255, 0.14), rgba(176, 122, 255, 0.05));
+}
+.building-subtab-btn[data-building-tab="orion"].active {
+color: #e2ccff;
+box-shadow: var(--shadow-btn), 0 0 14px rgba(176, 122, 255, 0.35);
+background: linear-gradient(180deg, rgba(176, 122, 255, 0.4), rgba(176, 122, 255, 0.14));
+text-shadow: 0 0 8px rgba(226, 204, 255, 0.8);
+}
+#defenseTable { min-width: 600px; }
+#defenseTable tbody input[data-def-id] { width: 118px; }
+#defenseTable :is(th, td):nth-child(2) { width: 134px; }
+#defenseTable td.name-cell .icon { margin-right: 8px; vertical-align: -5px; }
+.src-tag--orion { color: #c9b6ff; background: rgba(201, 182, 255, 0.10); }
+.src-tag--defense { color: #6ec6ff; background: rgba(110, 198, 255, 0.10); }
 @keyframes housesTableIn {
 from { opacity: 0; transform: translateY(3px); }
 to { opacity: 1; transform: translateY(0); }
@@ -2110,11 +2180,11 @@ filter: none !important;
 backdrop-filter: none !important;
 will-change: auto !important;
 }
-html.perf-mode :is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn,
+html.perf-mode :is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn, .fleet-subtab-btn,
 .zoom-controls button, .settings-toggle-btn, .lang-option, .disc-chip, .disc-ok,
 .clear-fleet-mini, .transport-icon, .lifeform-select, .houses-race-select,
 .currency-selector, .race-dropdown-btn):hover,
-html.perf-mode :is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn,
+html.perf-mode :is(.nav-btn, .tab-btn, .lf-subtab-btn, .building-subtab-btn, .fleet-subtab-btn,
 .zoom-controls button, .settings-toggle-btn):active,
 html.perf-mode input[type="text"]:focus { transform: none !important; }
 html.perf-mode .tab-btn.active::after,
@@ -2165,6 +2235,7 @@ border: none;
 box-shadow: none;
 }
 .lf-top-row .lf-toolbar {
+margin: 0;
 flex: 1 1 auto;
 width: auto;
 max-width: none;
@@ -2177,18 +2248,5 @@ margin-right: auto;
 #tabLifeforms[data-race="rocktal"] .lf-bonuses { border-color: rgba(240, 180, 41, 0.35); }
 #tabLifeforms[data-race="mechas"] .lf-bonuses { border-color: rgba(126, 231, 135, 0.35); }
 #tabLifeforms[data-race="kaelesh"] .lf-bonuses { border-color: rgba(176, 122, 255, 0.35); }
-/* ===== PERF PATCH: статичный фон / слабые ПК ===== */
-html.perf-mode #bgVideo { display: none !important; }
-html.perf-mode .bg-image { display: block; }
 html.perf-mode .tab-panels { overscroll-behavior: contain; scroll-behavior: auto; }
-html.perf-mode .cost-table tbody tr:hover,
-html.perf-mode #shipsTable tbody tr:hover { background: inherit !important; box-shadow: none !important; }
-html.perf-mode .name-cell .icon,
-html.perf-mode img.th-res,
-html.perf-mode .th-res img { filter: none !important; }
-html.perf-mode input[type="text"]:focus { transform: none !important; box-shadow: none !important; }
-html.perf-mode .tab-content.active,
-html.perf-mode .subtab-content.active,
-html.perf-mode .building-subtab-content.active { animation: none !important; }
-/* пустая ячейка-заполнитель сетки экспедиций (перенос бустера) */
 .exp-grid .exp-field--filler { display: contents; }
