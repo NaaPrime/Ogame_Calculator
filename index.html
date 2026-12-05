@@ -643,14 +643,14 @@
         <div class="settings-modal__row">
           <label for="cfgPackPrice" data-i18n="settingsPackPriceTRY">Цена пака</label>
           <span class="settings-modal__label-group">
-            <input type="text" class="settings-modal__input" id="cfgPackPrice" inputmode="decimal" autocomplete="off" style="flex:0 0 92px">
-            <select class="settings-modal__select" id="cfgPackCurrency" aria-label="Валюта пака">
+            <select class="settings-modal__select" id="cfgPackCurrency" data-i18n-aria="baseCurrencyLabel" aria-label="Валюта пака">
               <option value="TRY">TRY</option>
               <option value="EUR">EUR</option>
               <option value="USD">USD</option>
               <option value="RUB">RUB</option>
               <option value="BYN">BYN</option>
             </select>
+            <input type="text" class="settings-modal__input" id="cfgPackPrice" inputmode="decimal" autocomplete="off">
           </span>
         </div>
       </fieldset>
