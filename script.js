@@ -1,6 +1,5 @@
 (function () {
 'use strict';
-
 const CONFIG = {
 TM_PER_BOX: 42000,
 TM_PACKS: [{ tm: 12500000, price: 900, currency: 'TRY' }],
@@ -19,6 +18,11 @@ INPUTS_BUILD: 'og_calc_inputs_build_v2',
 INPUTS_RESEARCH: 'og_calc_inputs_research_v2',
 INPUTS_MOON_BUILD: 'og_calc_inputs_moon_build_v2',
 INPUTS_ORION_BUILD: 'og_calc_inputs_orion_build_v1',
+SUBROWS_BUILD: 'og_calc_subrows_build_v1',
+SUBROWS_MOON: 'og_calc_subrows_moon_v1',
+SUBROWS_ORION: 'og_calc_subrows_orion_v1',
+SUBROWS_LF_BUILD: 'og_calc_subrows_lf_build_v1',
+SUBROWS_LF_RESEARCH: 'og_calc_subrows_lf_research_v1',
 LF_INPUTS_BUILD: 'og_calc_lf_inputs_build_v1',
 LF_INPUTS_RESEARCH: 'og_calc_lf_inputs_research_v1',
 LF_RACE: 'og_calc_lf_race_v1',
@@ -51,7 +55,6 @@ const THEME_NAMES = ['Nebula', 'Aurora', 'Horizon', 'Classic', 'Nebula ⚡', 'Cl
 const THEME_IMAGE_FALLBACK = 'images/background.jpg';
 const themeImageResolved = THEMES.map(() => THEME_IMAGE_FALLBACK);
 const clampTheme = (v) => (Number.isFinite(v) && v >= 0 && v < THEMES.length ? v : 0);
-
 const BUILDINGS = [
 { id: 1, img: 'metal_mine.png', base: { m: 60, c: 15, d: 0 }, factor: 1.5 },
 { id: 2, img: 'crystal_mine.png', base: { m: 48, c: 24, d: 0 }, factor: 1.6 },
@@ -139,7 +142,6 @@ const DEFENSE = [
 ];
 const DEFENSE_MAP = Object.fromEntries(DEFENSE.map((d) => [d.id, d]));
 const TRANSPORT_DEFAULTS = { small_cargo: 5000, large_cargo: 25000 };
-
 const LF_TECH_COSTS = {
 1001: [7, 2, 0, 0, 40, 1.2, 1.2, 0, 0, 1.21], 1002: [5, 2, 0, 8, 40, 1.23, 1.23, 0, 1.02, 1.25],
 1003: [20000, 25000, 10000, 10, 16000, 1.3, 1.3, 1.3, 1.08, 1.25], 1004: [5000, 3200, 1500, 15, 16000, 1.7, 1.7, 1.7, 1.25, 1.6],
@@ -178,8 +180,8 @@ const LF_TECH_COSTS = {
 3009: [100000, 10000, 3000, 80, 40000, 1.14, 1.14, 1.14, 1.04, 1.3], 3010: [100000, 40000, 20000, 60, 52000, 1.5, 1.5, 1.5, 1.1, 1.2],
 3011: [55000, 50000, 30000, 70, 50000, 1.5, 1.5, 1.5, 1.05, 1.3], 3012: [250000, 125000, 125000, 100, 95000, 1.4, 1.4, 1.4, 1.05, 1.4],
 3101: [10000, 6000, 1000, 0, 1000, 1.5, 1.5, 1.5, 0, 1.3], 3102: [7500, 12500, 5000, 0, 2000, 1.3, 1.3, 1.3, 0, 1.3],
-3103: [15000, 10000, 5000, 0, 2500, 1.5, 1.5, 1.5, 0, 1.4], 3104: [20000, 15000, 7500, 0, 3500, 1.3, 1.3, 1.3, 0, 1.3],
-3105: [160000, 120000, 50000, 0, 4500, 1.5, 1.5, 1.5, 0, 1.4], 3106: [50000, 50000, 20000, 0, 5000, 1.5, 1.5, 1.5, 0, 1.3],
+3103: [15000, 10000, 5000, 0, 2500, 1.3, 1.3, 1.3, 0, 1.4], 3104: [20000, 15000, 7500, 0, 3500, 1.3, 1.3, 1.3, 0, 1.3],
+3105: [160000, 120000, 50000, 0, 4500, 1.5, 1.5, 1.5, 0, 1.4], 3106: [50000, 50000, 20000, 0, 5000, 1.3, 1.3, 1.3, 0, 1.3],
 3107: [70000, 40000, 20000, 0, 5500, 1.3, 1.3, 1.3, 0, 1.3], 3108: [160000, 120000, 50000, 0, 6000, 1.5, 1.5, 1.5, 0, 1.4],
 3109: [160000, 120000, 50000, 0, 6500, 1.5, 1.5, 1.5, 0, 1.4], 3110: [85000, 40000, 35000, 0, 7000, 1.2, 1.2, 1.2, 0, 1.3],
 3111: [120000, 30000, 25000, 0, 7500, 1.3, 1.3, 1.3, 0, 1.3], 3112: [160000, 120000, 50000, 0, 8000, 1.5, 1.5, 1.5, 0, 1.4],
@@ -259,7 +261,6 @@ rates: { ...CONFIG.CURRENCY_RATES },
 ratesUpdatedAt: 0
 };
 const MAX_CALC_VALUE = Number.MAX_SAFE_INTEGER;
-
 const emptyTotals = () => ({ m: 0, c: 0, d: 0, p: 0, total: 0 });
 const emptyRaceTotals = () => ({ buildings: emptyTotals(), research: emptyTotals() });
 const freshLfTotals = () => Object.fromEntries(RACES.map((r) => [r, emptyRaceTotals()]));
@@ -292,7 +293,6 @@ let overviewRebuildScheduled = false;
 let panZoomMain = null;
 let panZoomExpeditions = null;
 let ratesFetching = false;
-
 const $ = (id) => document.getElementById(id);
 const clampCalc = (value) => {
 if (!Number.isFinite(value)) return MAX_CALC_VALUE;
@@ -311,7 +311,6 @@ const sanitizeInput = (v) => (!v ? '' : String(v).replace(/[^0-9]/g, '').slice(0
 const currentLang = () => { const s = safeGet(KEYS.LANG, 'ru'); return LANGUAGES[s] ? s : 'ru'; };
 const getDict = () => (window.getLangDict ? window.getLangDict(currentLang()) : {});
 const isPerfMode = () => !THEMES[currentTheme].video;
-
 function safeGet(key, def) { try { const v = localStorage.getItem(key); return v !== null ? v : def; } catch (e) { return def; } }
 function safeSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
 function safeRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
@@ -592,7 +591,6 @@ large_cargo: (data && data.large_cargo > 0) ? data.large_cargo : TRANSPORT_DEFAU
 };
 }
 const saveTransportCapacities = () => safeSet(KEYS.TRANSPORT_CAPACITY, JSON.stringify(transportCapacities));
-
 function createTableRow({ index, techId, name, iconPath, dataset, showPlanets, planetsType }) {
 const tr = document.createElement('tr');
 tr.dataset.index = index;
@@ -788,7 +786,6 @@ updateSumAllTabsRows();
 updateTransportNeededRows();
 });
 }
-
 function buildRowsBuildings() {
 const tbody = $('tbodyBuildings');
 if (!tbody) return;
@@ -809,6 +806,7 @@ invalidateRows(tbody);
 attachLvlInputHandlers(tbody);
 attachLiveThousandsFormatting('#tbodyBuildings .planet-input');
 insertTransportRowsAfterTotal('sumTotalMetalB', getDict(), 8, 'buildings');
+decorateSubrows('tbodyBuildings');
 }
 function buildRowsResearch() {
 const tbody = $('tbodyResearch');
@@ -907,6 +905,7 @@ invalidateRows(tbody);
 attachLvlInputHandlers(tbody);
 if (showPlanets) attachLiveThousandsFormatting('#' + tbodyId + ' .planet-input');
 insertTransportRowsAfterTotal(totalSpanId, dict, cols, source);
+if (SUB_TABLES[tbodyId]) decorateSubrows(tbodyId);
 }
 const buildRowsMoonBuildings = () => buildSimpleBuildingRows('tbodyMoonBuildings', MOON_BUILDINGS, 'moon_', IMG.buildings, true, 'moons', 'sumTotalMetalMoon', 8, 'moonBuildings');
 const buildRowsOrionBuildings = () => buildSimpleBuildingRows('tbodyOrionBuildings', ORION_BUILDINGS, 'orion_', IMG.orion, false, 'planets', 'sumTotalMetalO', 7, 'orionBuildings');
@@ -937,6 +936,7 @@ invalidateRows(tbody);
 attachLvlInputHandlers(tbody);
 attachLiveThousandsFormatting('#' + tbodyId + ' .planet-input');
 insertTransportRowsAfterTotal(isBuilding ? 'sumTotalMetalLfB' : 'sumTotalMetalLfR', dict, 8, isBuilding ? 'lfBuildings' : 'lfResearch');
+decorateSubrows(tbodyId);
 }
 const buildRowsLfBuildings = () => buildRowsLfTable('tbodyLfBuildings', true);
 const buildRowsLfResearch = () => buildRowsLfTable('tbodyLfResearch', false);
@@ -1004,8 +1004,8 @@ updateLfTableNames('tbodyLfBuildings', 'lf_b_');
 updateLfTableNames('tbodyLfResearch', 'lf_r_');
 updateTransportRowNames();
 updateResearchChipHints();
+refreshSubrowLang();
 }
-
 function recalcStandardTable(tbodyId, dataArray, sumIds, totalsKey = 'buildings') {
 const tbody = $(tbodyId);
 if (!tbody) return;
@@ -1013,23 +1013,48 @@ if (isSumAllTabsMode) { scheduleOverviewRebuild(); return; }
 let tm = 0, tc = 0, td = 0, tp = 0;
 const useMrc = tbodyId === 'tbodyBuildings' && currentLifeformRace === 'rocktal';
 const mrcLevel = useMrc ? parseInputValue($('mrcLevel')) : 0;
-getRowRefs(tbody).forEach((tr) => {
-const refs = tr.refs;
-const idx = Number(tr.dataset.index);
-const data = dataArray[idx];
-if (!data || !refs) return;
+const hasSubs = !!SUB_TABLES[tbodyId];
+const rangeOf = (refs) => {
 const from = parseInputValue(refs.from);
 const toRaw = sanitizeInput(refs.to.value);
 let to = Math.max(from, toRaw === '' ? from : parseNumberInput(toRaw));
 if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
 const mult = Math.max(1, parseInputValue(refs.planets) || 1);
+return { from, to, mult };
+};
+getRowRefs(tbody).forEach((tr) => {
+const refs = tr.refs;
+const idx = Number(tr.dataset.index);
+const data = dataArray[idx];
+if (!data || !refs) return;
 const buildingId = data.id || (idx + 1);
 const rdc = (useMrc && mrcLevel > 0 && MRC_BUILDING_IDS.has(buildingId)) ? 0.005 * mrcLevel : 0;
-const sum = geomSum(data.base, data.factor, from, to, rdc);
-const m = clampCalc(sum.m * mult);
-const c = clampCalc(sum.c * mult);
-const d = clampCalc(sum.d * mult);
-const p = clampCalc((m + c + d) / 1000);
+const main = rangeOf(refs);
+const sum = geomSum(data.base, data.factor, main.from, main.to, rdc);
+let m = clampCalc(sum.m * main.mult);
+let c = clampCalc(sum.c * main.mult);
+let d = clampCalc(sum.d * main.mult);
+let p = clampCalc((m + c + d) / 1000);
+if (hasSubs) {
+getSubRows(tbody, idx).forEach((sub) => {
+const sr = sub.refs;
+if (!sr) return;
+const r = rangeOf(sr);
+const s = geomSum(data.base, data.factor, r.from, r.to, rdc);
+const sm = clampCalc(s.m * r.mult);
+const sc = clampCalc(s.c * r.mult);
+const sd = clampCalc(s.d * r.mult);
+const sp = clampCalc((sm + sc + sd) / 1000);
+updateResourceCell(sr.m, sm);
+updateResourceCell(sr.c, sc);
+updateResourceCell(sr.d, sd);
+sr.p.textContent = formatNumberWithDots(sp);
+m = addCapped(m, sm);
+c = addCapped(c, sc);
+d = addCapped(d, sd);
+p = addCapped(p, sp);
+});
+}
 updateResourceCell(refs.m, m);
 updateResourceCell(refs.c, c);
 updateResourceCell(refs.d, d);
@@ -1050,6 +1075,7 @@ const totalEl = $(sumIds.total);
 if (totalEl) totalEl.textContent = formatNumberWithDots(totalMetal);
 }
 TOTALS[totalsKey] = { m: tm, c: tc, d: td, p: tp, total: totalMetal };
+if (hasSubs) updateSubBadges(tbody);
 scheduleGlobalUpdate();
 }
 function recalcLfTable(tbodyId, isBuilding) {
@@ -1066,6 +1092,16 @@ rsrRdc = 0.0025 * parseInputValue($('runoLevel'));
 const inputId = { humans: 'humansLevel', mechas: 'mechasLevel', kaelesh: 'kaeleshLevel' }[currentLifeformRace];
 rsrRdc = 0.0025 * parseInputValue($(inputId));
 }
+const lfRange = (refs) => {
+const fromRaw = sanitizeInput(refs.from.value);
+const toRaw = sanitizeInput(refs.to.value);
+let from = 0, to = 0;
+if (fromRaw === '' && toRaw === '') from = to = 0;
+else if (toRaw === '') { from = 0; to = parseNumberInput(fromRaw); }
+else { from = parseNumberInput(fromRaw); to = Math.max(from, parseNumberInput(toRaw)); }
+if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
+return { from, to };
+};
 getRowRefs(tbody).forEach((tr) => {
 const refs = tr.refs;
 if (!refs) return;
@@ -1077,25 +1113,38 @@ updateResourceCell(refs.d, 0);
 refs.p.textContent = '0';
 return;
 }
-const fromRaw = sanitizeInput(refs.from.value);
-const toRaw = sanitizeInput(refs.to.value);
-let from = 0, to = 0;
-if (fromRaw === '' && toRaw === '') from = to = 0;
-else if (toRaw === '') { from = 0; to = parseNumberInput(fromRaw); }
-else { from = parseNumberInput(fromRaw); to = Math.max(from, parseNumberInput(toRaw)); }
-if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
+const main = lfRange(refs);
 const planets = Math.max(1, parseInputValue(refs.planets) || 1);
-let cost = [0, 0, 0];
-if (to > from) {
 const bldRdc = (isBuilding && currentLifeformRace === 'rocktal')
 ? 0.01 * megalithLevel + ((techId === 2001 || techId === 2002) ? 0.005 * mrcLevel : 0)
 : 0;
-cost = isBuilding ? getBuildCostLF(techId, from, to, 0, bldRdc) : getBuildCostLF(techId, from, to, rsrRdc, 0);
-}
-const m = clampCalc(cost[0] * planets);
-const c = clampCalc(cost[1] * planets);
-const d = clampCalc(cost[2] * planets);
-const p = clampCalc((cost[0] + cost[1] + cost[2]) / 1000 * planets);
+const costOf = (from, to) => (to > from)
+? (isBuilding ? getBuildCostLF(techId, from, to, 0, bldRdc) : getBuildCostLF(techId, from, to, rsrRdc, 0))
+: [0, 0, 0];
+const cost = costOf(main.from, main.to);
+let m = clampCalc(cost[0] * planets);
+let c = clampCalc(cost[1] * planets);
+let d = clampCalc(cost[2] * planets);
+let p = clampCalc((cost[0] + cost[1] + cost[2]) / 1000 * planets);
+getSubRows(tbody, tr.dataset.index).forEach((sub) => {
+const sr = sub.refs;
+if (!sr) return;
+const r = lfRange(sr);
+const sPlanets = Math.max(1, parseInputValue(sr.planets) || 1);
+const sc = costOf(r.from, r.to);
+const sm = clampCalc(sc[0] * sPlanets);
+const scr = clampCalc(sc[1] * sPlanets);
+const sd = clampCalc(sc[2] * sPlanets);
+const sp = clampCalc((sc[0] + sc[1] + sc[2]) / 1000 * sPlanets);
+updateResourceCell(sr.m, sm);
+updateResourceCell(sr.c, scr);
+updateResourceCell(sr.d, sd);
+sr.p.textContent = formatNumberWithDots(sp);
+m = addCapped(m, sm);
+c = addCapped(c, scr);
+d = addCapped(d, sd);
+p = addCapped(p, sp);
+});
 updateResourceCell(refs.m, m);
 updateResourceCell(refs.c, c);
 updateResourceCell(refs.d, d);
@@ -1116,6 +1165,7 @@ const totalEl = $('sumTotalMetal' + suf);
 if (totalEl) totalEl.textContent = formatNumberWithDots(totalMetal);
 lfTotals[currentLifeformRace][isBuilding ? 'buildings' : 'research'] = { m: tm, c: tc, d: td, p: tp, total: totalMetal };
 saveLfTotalsSoon();
+updateSubBadges(tbody);
 scheduleGlobalUpdate();
 }
 const recalcAllBuildings = () => recalcStandardTable('tbodyBuildings', BUILDINGS, { m: 'sumMetalB', c: 'sumCrystalB', d: 'sumDeutB', p: 'sumPointsB', total: 'sumTotalMetalB' });
@@ -1175,6 +1225,291 @@ const tmTotalEl = $('tmTotal');
 if (tmTotalEl) tmTotalEl.textContent = normalizeLocalizedText(getDict().totalTMLabel || 'Итого:') + ' ' + formatNumberWithDots(totalTM);
 scheduleGlobalUpdate();
 }
+/* ===== ПОДСТРОКИ (доп. диапазоны уровней): постройки + формы жизни ===== */
+const SUB_TABLES = {
+tbodyBuildings: { key: KEYS.SUBROWS_BUILD, recalc: () => recalcAllBuildings(), source: 'buildings' },
+tbodyMoonBuildings: { key: KEYS.SUBROWS_MOON, recalc: () => recalcAllMoonBuildings(), source: 'moon' },
+tbodyOrionBuildings: { key: KEYS.SUBROWS_ORION, recalc: () => recalcAllOrionBuildings(), source: 'orion' },
+tbodyLfBuildings: { base: KEYS.SUBROWS_LF_BUILD, recalc: () => recalcAllLfBuildings(), source: 'lfBuildings', get key() { return lfKey(this.base, currentLifeformRace); } },
+tbodyLfResearch: { base: KEYS.SUBROWS_LF_RESEARCH, recalc: () => recalcAllLfResearch(), source: 'lfResearch', get key() { return lfKey(this.base, currentLifeformRace); } }
+};
+const SUB_KEY_BY_SOURCE = { buildings: KEYS.SUBROWS_BUILD, moon: KEYS.SUBROWS_MOON, orion: KEYS.SUBROWS_ORION };
+RACES.forEach((r) => {
+SUB_KEY_BY_SOURCE['lf ' + r + ' b'] = lfKey(KEYS.SUBROWS_LF_BUILD, r);
+SUB_KEY_BY_SOURCE['lf ' + r + ' r'] = lfKey(KEYS.SUBROWS_LF_RESEARCH, r);
+});
+const SUB_TEXTS = {
+ru: { add: 'Добавить подстроку (доп. диапазон уровней)', remove: 'Удалить подстроку', toggle: 'Клик по названию — свернуть/развернуть подстроки' },
+en: { add: 'Add sub-row (extra level range)', remove: 'Remove sub-row', toggle: 'Click the name to collapse/expand sub-rows' }
+};
+const subT = (k) => (SUB_TEXTS[currentLang()] || SUB_TEXTS.en)[k];
+const subCollapsed = new Set();
+const subSaveTimers = {};
+function injectSubrowStyles() {
+if (document.getElementById('subrows-style')) return;
+const st = document.createElement('style');
+st.id = 'subrows-style';
+st.textContent = ''
++ '.name-cell--expandable{cursor:pointer;}'
++ '.subrow-add-btn{margin-left:8px;padding:0 6px;min-width:22px;height:18px;font-family:var(--font-display);font-size:10px;font-weight:700;line-height:1;color:var(--crystal-bright);background:rgba(94,200,255,0.10);border:1px solid rgba(94,200,255,0.45);border-radius:999px;cursor:pointer;vertical-align:middle;opacity:0;visibility:hidden;pointer-events:none;transform:scale(0.6);transition:opacity 0.15s ease,transform 0.15s ease,visibility 0.15s,background var(--transition),box-shadow var(--transition);}'
++ 'tr:hover>td .subrow-add-btn,tr:focus-within>td .subrow-add-btn,.subrow-add-btn.subrow-add-btn--pinned{opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);}'
++ '.subrow-add-btn:hover{background:rgba(94,200,255,0.25);box-shadow:var(--glow-crystal);}'
++ 'tr.sub-row>td{background:rgba(94,200,255,0.05);border-top:1px dashed rgba(94,200,255,0.25);}'
++ 'tr.sub-row:hover>td{background:rgba(94,200,255,0.10);}'
++ 'tr.sub-row .name-cell{padding-left:22px !important;color:var(--text-secondary);box-shadow:inset 3px 0 0 rgba(94,200,255,0.5);}'
++ 'tr.sub-row .name-cell .icon{width:18px !important;height:18px !important;opacity:0.85;}'
++ '.sub-arrow{margin-right:6px;color:var(--crystal);font-weight:700;}'
++ '.subrow-remove-btn{margin-left:8px;width:18px;height:18px;padding:0;font-size:10px;line-height:1;color:var(--danger);background:rgba(255,93,93,0.10);border:1px solid rgba(255,93,93,0.5);border-radius:4px;cursor:pointer;vertical-align:middle;}'
++ '.subrow-remove-btn:hover{background:rgba(255,93,93,0.3);}'
++ 'tr.sub-row.sub-collapsed{display:none;}'
++ '.ov-del-btn{margin-left:8px;width:18px;height:18px;padding:0;font-size:10px;line-height:1;color:var(--danger);background:rgba(255,93,93,0.10);border:1px solid rgba(255,93,93,0.5);border-radius:4px;cursor:pointer;vertical-align:middle;transition:background var(--transition),box-shadow var(--transition),transform var(--transition);}'
++ '.ov-del-btn:hover{background:rgba(255,93,93,0.32);box-shadow:0 0 10px rgba(255,93,93,0.45);transform:scale(1.08);}'
++ '.ov-del-btn:active{transform:scale(0.92);}'
++ '.ov-undo-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:10006;display:flex;align-items:center;gap:12px;padding:9px 14px;background:rgba(14,22,38,0.97);border:1px solid rgba(255,93,93,0.5);border-radius:999px;box-shadow:0 14px 30px rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity 0.18s ease,transform 0.18s ease;}'
++ '.ov-undo-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}'
++ '.ov-undo-toast span{font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;}'
++ '.ov-undo-btn{padding:4px 12px;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--crystal-bright);background:rgba(94,200,255,0.12);border:1px solid rgba(94,200,255,0.5);border-radius:999px;cursor:pointer;transition:background var(--transition);}'
++ '.ov-undo-btn:hover{background:rgba(94,200,255,0.26);}'
++ '@media (hover:none){.subrow-add-btn{opacity:1;visibility:visible;pointer-events:auto;transform:none;}}';
+document.head.appendChild(st);
+}
+function loadSubrows(key) {
+const d = safeJsonParse(safeGet(key, '{}'), {});
+return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+}
+function saveSubrows(tbodyId) {
+const tbody = $(tbodyId);
+const meta = SUB_TABLES[tbodyId];
+if (!tbody || !meta) return;
+const out = {};
+tbody.querySelectorAll('tr.sub-row').forEach((tr) => {
+const p = tr.dataset.parent;
+const r = tr.refs || {};
+(out[p] || (out[p] = [])).push({
+from: parseInputValue(r.from),
+to: parseInputValue(r.to),
+planets: Math.max(1, parseInputValue(r.planets) || 1)
+});
+});
+safeSet(meta.key, JSON.stringify(out));
+}
+function saveSubrowsSoon(tbodyId) {
+clearTimeout(subSaveTimers[tbodyId]);
+subSaveTimers[tbodyId] = setTimeout(() => saveSubrows(tbodyId), 250);
+}
+function saveAllSubrows() { Object.keys(SUB_TABLES).forEach(saveSubrows); }
+function getSubRows(tbody, idx) {
+return Array.from(tbody.querySelectorAll('tr.sub-row[data-parent="' + idx + '"]'));
+}
+function makeSubRow(tbodyId, parentIdx, rec) {
+const tbody = $(tbodyId);
+const parent = tbody.querySelector('tr[data-index="' + parentIdx + '"]');
+if (!parent || !parent.refs) return null;
+const name = parent.refs.nameText ? parent.refs.nameText.textContent : '';
+const iconSrc = parent.refs.icon ? parent.refs.icon.getAttribute('src') : '';
+const tr = document.createElement('tr');
+tr.className = 'sub-row';
+tr.dataset.parent = String(parentIdx);
+const refs = {};
+const tdName = document.createElement('td');
+tdName.className = 'name-cell sub-name-cell';
+const arrow = document.createElement('span');
+arrow.className = 'sub-arrow';
+arrow.textContent = '↳';
+const img = makeIcon(iconSrc, name, 18);
+refs.nameText = document.createTextNode(name);
+const rm = document.createElement('button');
+rm.type = 'button';
+rm.className = 'subrow-remove-btn';
+rm.textContent = '✕';
+rm.title = subT('remove');
+tdName.append(arrow, img, refs.nameText, rm);
+tr.appendChild(tdName);
+const mkLvl = (type, val) => {
+const td = document.createElement('td');
+const inp = document.createElement('input');
+inp.type = 'text';
+inp.className = 'lvl-input';
+inp.dataset.type = type;
+inp.value = val ? String(Math.min(CONFIG.MAX_LEVEL, val)) : '';
+td.appendChild(inp);
+tr.appendChild(td);
+return inp;
+};
+refs.from = mkLvl('from', rec.from);
+refs.to = mkLvl('to', rec.to);
+if (SUB_TABLES[tbodyId].source !== 'orion') {
+const td = document.createElement('td');
+const pImg = document.createElement('img');
+pImg.src = IMG.root + 'planet.png';
+pImg.className = 'icon';
+pImg.alt = '';
+refs.planets = document.createElement('input');
+refs.planets.type = 'text';
+refs.planets.className = 'planet-input';
+refs.planets.value = formatWithDotsRaw(Math.max(1, Number(rec.planets) || 1));
+td.append(pImg, refs.planets);
+tr.appendChild(td);
+} else {
+refs.planets = null;
+}
+refs.m = document.createElement('td');
+refs.m.className = 'm';
+refs.m.appendChild(resSpan('val-metal', 0));
+refs.c = document.createElement('td');
+refs.c.className = 'c';
+refs.c.appendChild(resSpan('val-crystal', 0));
+refs.d = document.createElement('td');
+refs.d.className = 'd';
+refs.d.appendChild(resSpan('val-deut', 0));
+refs.p = document.createElement('td');
+refs.p.className = 'p';
+refs.p.textContent = '0';
+tr.append(refs.m, refs.c, refs.d, refs.p);
+tr.refs = refs;
+return tr;
+}
+function insertSubRow(tbodyId, parentIdx, rec) {
+const tbody = $(tbodyId);
+const parent = tbody.querySelector('tr[data-index="' + parentIdx + '"]');
+const tr = makeSubRow(tbodyId, parentIdx, rec || {});
+if (!tr) return null;
+let anchor = parent;
+let n = parent.nextElementSibling;
+while (n && n.classList.contains('sub-row') && n.dataset.parent === String(parentIdx)) { anchor = n; n = n.nextElementSibling; }
+anchor.after(tr);
+if (subCollapsed.has(tbodyId + ':' + parentIdx)) tr.classList.add('sub-collapsed');
+attachLvlInputHandlers(tr);
+if (tr.refs.planets) attachLiveThousandsFormatting('#' + tbodyId + ' .sub-row .planet-input');
+return tr;
+}
+function addSubRow(tbodyId, parentIdx) {
+const tr = insertSubRow(tbodyId, parentIdx, { from: 0, to: 0, planets: 1 });
+if (!tr) return;
+subCollapsed.delete(tbodyId + ':' + parentIdx);
+getSubRows($(tbodyId), parentIdx).forEach((r) => r.classList.remove('sub-collapsed'));
+saveSubrows(tbodyId);
+SUB_TABLES[tbodyId].recalc();
+updateSubBadges($(tbodyId));
+if (tr.refs.from) tr.refs.from.focus();
+}
+function updateSubBadges(tbody) {
+if (!tbody) return;
+tbody.querySelectorAll('tr[data-index]').forEach((tr) => {
+const btn = tr.querySelector('.subrow-add-btn');
+if (!btn) return;
+const idx = tr.dataset.index;
+const n = getSubRows(tbody, idx).length;
+const collapsed = subCollapsed.has(tbody.id + ':' + idx);
+btn.textContent = n > 0 ? (collapsed ? '▸' : '▾') + n : '＋';
+btn.classList.toggle('subrow-add-btn--pinned', n > 0);
+btn.title = subT('add');
+if (tr.children[0]) tr.children[0].title = n > 0 ? subT('toggle') : subT('add');
+});
+}
+function decorateSubrows(tbodyId) {
+const tbody = $(tbodyId);
+const meta = SUB_TABLES[tbodyId];
+if (!tbody || !meta) return;
+const stored = loadSubrows(meta.key);
+tbody.querySelectorAll('tr[data-index]').forEach((tr) => {
+const idx = Number(tr.dataset.index);
+const nameCell = tr.children[0];
+if (nameCell && !nameCell.querySelector('.subrow-add-btn')) {
+nameCell.classList.add('name-cell--expandable');
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'subrow-add-btn';
+btn.textContent = '＋';
+btn.title = subT('add');
+nameCell.appendChild(btn);
+nameCell.addEventListener('click', (e) => {
+if (e.target.closest('button,input')) return;
+const subs = getSubRows(tbody, idx);
+if (!subs.length) { addSubRow(tbodyId, idx); return; }
+const key = tbodyId + ':' + idx;
+if (subCollapsed.has(key)) subCollapsed.delete(key); else subCollapsed.add(key);
+subs.forEach((r) => r.classList.toggle('sub-collapsed', subCollapsed.has(key)));
+updateSubBadges(tbody);
+});
+}
+const arr = stored[idx];
+if (Array.isArray(arr)) arr.forEach((rec) => insertSubRow(tbodyId, idx, rec || {}));
+});
+if (!tbody.dataset.subBound) {
+tbody.dataset.subBound = '1';
+tbody.addEventListener('input', (e) => {
+if (e.target.closest && e.target.closest('tr.sub-row')) saveSubrowsSoon(tbodyId);
+});
+tbody.addEventListener('click', (e) => {
+const rm = e.target.closest('.subrow-remove-btn');
+if (rm) {
+const tr = rm.closest('tr.sub-row');
+if (tr) tr.remove();
+saveSubrows(tbodyId);
+meta.recalc();
+updateSubBadges(tbody);
+return;
+}
+const add = e.target.closest('.subrow-add-btn');
+if (add) {
+e.stopPropagation();
+const row = add.closest('tr[data-index]');
+if (row) addSubRow(tbodyId, Number(row.dataset.index));
+}
+});
+}
+updateSubBadges(tbody);
+meta.recalc();
+}
+function refreshSubrowLang() {
+Object.keys(SUB_TABLES).forEach((id) => {
+const tbody = $(id);
+if (!tbody) return;
+tbody.querySelectorAll('tr.sub-row').forEach((sub) => {
+const parent = tbody.querySelector('tr[data-index="' + sub.dataset.parent + '"]');
+if (parent && parent.refs && sub.refs && sub.refs.nameText) sub.refs.nameText.textContent = parent.refs.nameText.textContent;
+const rm = sub.querySelector('.subrow-remove-btn');
+if (rm) rm.title = subT('remove');
+});
+updateSubBadges(tbody);
+});
+}
+function commitOverviewSubEdit(tr, ov, meta) {
+const key = SUB_KEY_BY_SOURCE[meta.source];
+if (!key) return;
+const from = parseInputValue(ov.fromInput);
+const toRaw = sanitizeInput(ov.toInput.value);
+let to = Math.max(from, toRaw === '' ? from : parseNumberInput(toRaw));
+if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
+ov.fromInput.value = formatWithDotsRaw(from);
+ov.toInput.value = formatWithDotsRaw(to);
+const planets = ov.planetsInput ? Math.max(1, parseInputValue(ov.planetsInput)) : 1;
+if (ov.planetsInput) ov.planetsInput.value = formatWithDotsRaw(planets);
+meta.planets = planets;
+const data = loadSubrows(key);
+const arr = Array.isArray(data[meta.storeIndex]) ? data[meta.storeIndex] : [];
+if (to <= 0) {
+arr.splice(meta.subIndex, 1);
+if (arr.length) data[meta.storeIndex] = arr; else delete data[meta.storeIndex];
+safeSet(key, JSON.stringify(data));
+scheduleOverviewRebuild();
+scheduleGlobalUpdate();
+return;
+}
+arr[meta.subIndex] = { from, to, planets };
+data[meta.storeIndex] = arr;
+safeSet(key, JSON.stringify(data));
+const cost = overviewRowCost(meta, from, to, planets);
+ov.last = cost;
+updateResourceCell(ov.mTd, cost.m);
+updateResourceCell(ov.cTd, cost.c);
+updateResourceCell(ov.dTd, cost.d);
+ov.pTd.textContent = formatNumberWithDots(cost.p);
+refreshOverviewCategoryTotals(meta.source);
+scheduleGlobalUpdate();
+}
+/* ===== конец блока подстрок ===== */
 function recalcAll() {
 batchRecalc = true;
 recalcAllBuildings();
@@ -1407,7 +1742,6 @@ inp.value = q > 0 ? formatWithDotsRaw(q) : '';
 }
 const restoreFleetQtyInputs = () => restoreQtyTable(fleetInputs, 'id', KEYS.SHIP_QTY);
 const restoreDefenseQtyInputs = () => restoreQtyTable(defenseInputs, 'defId', KEYS.DEFENSE_QTY);
-
 function attachLiveThousandsFormatting(selector) {
 document.querySelectorAll(selector).forEach((inp) => {
 if (inp.thousandsBound) return;
@@ -1552,6 +1886,7 @@ sel.addEventListener('change', (e) => {
 BONUS_INPUT_IDS.forEach((id) => { const el = $(id); if (el) safeSet(bonusKey(id), el.value); });
 persistLfInputs();
 saveLfTotals();
+saveAllSubrows();
 currentLifeformRace = normalizeRace(e.target.value);
 safeSet(KEYS.LF_RACE, currentLifeformRace);
 if (sel._raceMenuRefresh) sel._raceMenuRefresh();
@@ -1679,6 +2014,7 @@ saveInputRowsFromSelector('#tbodyLfBuildings tr[data-index]', lfKey(KEYS.LF_INPU
 saveInputRowsFromSelector('#tbodyLfResearch tr[data-index]', lfKey(KEYS.LF_INPUTS_RESEARCH, currentLifeformRace));
 saveShipQuantities();
 saveDefenseQuantities();
+saveAllSubrows();
 safeSet(KEYS.BOXES, JSON.stringify({ boxValue: parseInputValue($('boxValue')) }));
 const tmInput = $('tmInput');
 if (tmInput) safeSet(KEYS.TM, tmInput.value);
@@ -1719,13 +2055,12 @@ if (saved !== null && $(id)) $(id).value = String(parseNumberInput(saved));
 }
 function migrateLegacyKeys() {
 RACES.forEach((race) => {
-migrateKey('og_calc_inputs_research_v1' + race, lfKey(KEYS.LF_INPUTS_RESEARCH, race));
+migrateKey('og_calc_inputs_research_v1_' + race, lfKey(KEYS.LF_INPUTS_RESEARCH, race));
 migrateKey(KEYS.LF_INPUTS_BUILD + '_' + race, lfKey(KEYS.LF_INPUTS_BUILD, race));
 migrateKey(KEYS.LF_INPUTS_RESEARCH + '_' + race, lfKey(KEYS.LF_INPUTS_RESEARCH, race));
 });
 BONUS_INPUT_IDS.forEach((id) => migrateKey('og_calc' + id, bonusKey(id)));
 }
-
 const BUILDING_SUBTAB_CONTENT = { planet: 'planetBuildingsContent', moon: 'moonBuildingsContent', orion: 'orionBuildingsContent' };
 function activateBuildingSubtab(tab, skipRecalc = false) {
 if (!BUILDING_SUBTAB_CONTENT[tab]) tab = 'planet';
@@ -1977,6 +2312,49 @@ storeIndex: i,
 dataIdx: bIdx
 });
 });
+const subMap = {};
+subMap[KEYS.INPUTS_BUILD] = { sk: KEYS.SUBROWS_BUILD, source: 'buildings' };
+subMap[KEYS.INPUTS_MOON_BUILD] = { sk: KEYS.SUBROWS_MOON, source: 'moon' };
+subMap[KEYS.INPUTS_ORION_BUILD] = { sk: KEYS.SUBROWS_ORION, source: 'orion' };
+const sm = subMap[key];
+if (sm && !opts.research) {
+const stored = loadSubrows(sm.sk);
+const bNames = window.getBuildingNames ? window.getBuildingNames(currentLang()) : [];
+Object.keys(stored).forEach((pKey) => {
+const pIdx = Number(pKey);
+const d = dataArray[pIdx];
+const arr = stored[pKey];
+if (!d || !Array.isArray(arr)) return;
+arr.forEach((rec, si) => {
+if (!rec) return;
+const from = Math.min(Number(rec.from) || 0, CONFIG.MAX_LEVEL);
+let to = Math.max(from, Math.min(Number(rec.to) || 0, CONFIG.MAX_LEVEL));
+if (to <= 0) return;
+if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
+const planets = sm.source === 'orion' ? 1 : Math.max(1, Number(rec.planets) || 1);
+const cost = overviewRowCost({ source: sm.source, dataIdx: pIdx }, from, to, planets);
+if (cost.m + cost.c + cost.d <= 0) return;
+const baseName = sm.source === 'buildings' ? (bNames[pIdx] || '') : (dict[(sm.source === 'moon' ? 'moon_' : 'orion_') + d.id] || d.name || '');
+rows.push({
+icon: (sm.source === 'orion' ? IMG.orion : IMG.buildings) + d.img,
+name: '↳ ' + normalizeLocalizedText(baseName),
+from,
+to,
+planets: sm.source === 'orion' ? null : planets,
+discount: 0,
+discountLabel: '',
+m: cost.m,
+c: cost.c,
+d: cost.d,
+p: cost.p,
+source: sm.source,
+storeIndex: pIdx,
+subIndex: si,
+dataIdx: pIdx
+});
+});
+});
+}
 return rows;
 }
 function overviewLfRows(race, isBuilding) {
@@ -1989,6 +2367,32 @@ const maxItems = isBuilding ? 12 : 18;
 const { bld, rsr, mrc } = getLfRaceDiscounts(race);
 const source = 'lf ' + race + ' ' + (isBuilding ? 'b' : 'r');
 const rows = [];
+const pushRow = (techId, from, to, planets, subIndex, storeIndex) => {
+const bldRdc = bld + ((techId === 2001 || techId === 2002) ? mrc : 0);
+const cost = isBuilding ? getBuildCostLF(techId, from, to, 0, bldRdc) : getBuildCostLF(techId, from, to, rsr, 0);
+const m = clampCalc(cost[0] * planets);
+const c = clampCalc(cost[1] * planets);
+const d = clampCalc(cost[2] * planets);
+if (m + c + d <= 0) return;
+const baseName = normalizeLocalizedText(dict[(isBuilding ? 'lf_b_' : 'lf_r_') + techId] || String(techId));
+rows.push({
+icon: isBuilding
+? 'images/lifeforms/buildings/' + race + '/' + (LF_BUILDING_FILENAMES[techId] || techId + '.png')
+: 'images/lifeforms/research/' + race + '/' + (LF_RESEARCH_FILENAMES[techId] || techId + '.png'),
+name: (subIndex === undefined ? '' : '↳ ') + baseName,
+from,
+to,
+planets,
+m,
+c,
+d,
+p: clampCalc((m + c + d) / 1000),
+source,
+storeIndex,
+subIndex,
+techId
+});
+};
 for (let i = 1; i <= maxItems; i++) {
 const techId = Number(prefix + String(i).padStart(2, '0'));
 if (!LF_TECH_COSTS[techId]) continue;
@@ -1998,29 +2402,23 @@ let to = Math.max(from, Math.min(Number(rec.to) || 0, CONFIG.MAX_LEVEL));
 if (to <= 0) continue;
 if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
 const planets = Math.max(1, Number(rec.planets) || 1);
-const bldRdc = bld + ((techId === 2001 || techId === 2002) ? mrc : 0);
-const cost = isBuilding ? getBuildCostLF(techId, from, to, 0, bldRdc) : getBuildCostLF(techId, from, to, rsr, 0);
-const m = clampCalc(cost[0] * planets);
-const c = clampCalc(cost[1] * planets);
-const d = clampCalc(cost[2] * planets);
-if (m + c + d <= 0) continue;
-rows.push({
-icon: isBuilding
-? 'images/lifeforms/buildings/' + race + '/' + (LF_BUILDING_FILENAMES[techId] || techId + '.png')
-: 'images/lifeforms/research/' + race + '/' + (LF_RESEARCH_FILENAMES[techId] || techId + '.png'),
-name: normalizeLocalizedText(dict[(isBuilding ? 'lf_b_' : 'lf_r_') + techId] || String(techId)),
-from,
-to,
-planets,
-m,
-c,
-d,
-p: clampCalc((m + c + d) / 1000),
-source,
-storeIndex: i - 1,
-techId
-});
+pushRow(techId, from, to, planets, undefined, i - 1);
 }
+const storedSubs = loadSubrows(lfKey(isBuilding ? KEYS.SUBROWS_LF_BUILD : KEYS.SUBROWS_LF_RESEARCH, race));
+Object.keys(storedSubs).forEach((pKey) => {
+const idx = Number(pKey);
+const techId = Number(prefix + String(idx + 1).padStart(2, '0'));
+const arr = storedSubs[pKey];
+if (!LF_TECH_COSTS[techId] || !Array.isArray(arr)) return;
+arr.forEach((rec, si) => {
+if (!rec) return;
+const from = Math.min(Number(rec.from) || 0, CONFIG.MAX_LEVEL);
+let to = Math.max(from, Math.min(Number(rec.to) || 0, CONFIG.MAX_LEVEL));
+if (to <= 0) return;
+if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
+pushRow(techId, from, to, Math.max(1, Number(rec.planets) || 1), si, idx);
+});
+});
 return rows;
 }
 function overviewFleetRows() {
@@ -2101,6 +2499,14 @@ chip.className = 'disc-chip overview-disc';
 chip.textContent = '−' + formatDiscountChip(r.discountLabel) + '%';
 tdName.appendChild(chip);
 }
+const del = document.createElement('button');
+del.type = 'button';
+del.className = 'ov-del-btn';
+del.textContent = '✕';
+del.title = ovT('del');
+del.setAttribute('aria-label', ovT('del'));
+del.addEventListener('click', (e) => { e.stopPropagation(); deleteOverviewRow(tr); });
+tdName.appendChild(del);
 tr.appendChild(tdName);
 const ov = { meta: r };
 if (r.source === 'fleet' || r.source === 'defense') {
@@ -2174,6 +2580,113 @@ ov.last = { m: r.m, c: r.c, d: r.d, p: r.p };
 tr.ov = ov;
 return tr;
 }
+/* ===== Удаление строк в режиме «Сумма по всем вкладкам» + отмена ===== */
+const OV_TEXTS = {
+ru: { del: 'Удалить строку из суммы', deleted: 'Строка удалена из суммы', undo: 'Отменить' },
+en: { del: 'Remove row from the sum', deleted: 'Row removed from the sum', undo: 'Undo' }
+};
+const ovT = (k) => (OV_TEXTS[currentLang()] || OV_TEXTS.en)[k];
+let ovUndoTimer = null;
+let ovUndoAction = null;
+function ensureUndoToast() {
+let el = $('ovUndoToast');
+if (el) return el;
+el = document.createElement('div');
+el.id = 'ovUndoToast';
+el.className = 'ov-undo-toast';
+const txt = document.createElement('span');
+txt.id = 'ovUndoText';
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'ov-undo-btn';
+btn.id = 'ovUndoBtn';
+btn.addEventListener('click', () => {
+const act = ovUndoAction;
+hideUndoToast();
+if (act) act();
+});
+el.append(txt, btn);
+document.body.appendChild(el);
+return el;
+}
+function hideUndoToast() {
+clearTimeout(ovUndoTimer);
+ovUndoTimer = null;
+ovUndoAction = null;
+const el = $('ovUndoToast');
+if (el) el.classList.remove('show');
+}
+function showUndoToast(action) {
+const el = ensureUndoToast();
+$('ovUndoText').textContent = ovT('deleted');
+$('ovUndoBtn').textContent = ovT('undo');
+ovUndoAction = action;
+el.classList.add('show');
+clearTimeout(ovUndoTimer);
+ovUndoTimer = setTimeout(hideUndoToast, 6000);
+}
+function resyncHiddenTable(source) {
+if (source === 'moon') {
+buildRowsMoonBuildings();
+restoreInputRowsFromSelector('#tbodyMoonBuildings tr[data-index]', KEYS.INPUTS_MOON_BUILD);
+} else if (source === 'orion') {
+buildRowsOrionBuildings();
+restoreInputRowsFromSelector('#tbodyOrionBuildings tr[data-index]', KEYS.INPUTS_ORION_BUILD);
+} else if (source === 'research') {
+buildRowsResearch();
+restoreInputRowsFromSelector('#tbodyResearch tr[data-index]', KEYS.INPUTS_RESEARCH);
+} else if (source === 'fleet') {
+restoreFleetQtyInputs();
+} else if (source === 'defense') {
+restoreDefenseQtyInputs();
+} else if (source.startsWith('lf ')) {
+const parts = source.split(' ');
+if (parts[1] !== currentLifeformRace) return;
+const isB = parts[2] === 'b';
+if (isB) buildRowsLfBuildings(); else buildRowsLfResearch();
+restoreInputRowsFromSelector(
+'#' + (isB ? 'tbodyLfBuildings' : 'tbodyLfResearch') + ' tr[data-index]',
+lfKey(isB ? KEYS.LF_INPUTS_BUILD : KEYS.LF_INPUTS_RESEARCH, currentLifeformRace)
+);
+}
+}
+function deleteOverviewRow(tr) {
+const ov = tr && tr.ov;
+if (!ov) return;
+const meta = ov.meta;
+let key = null;
+if (meta.subIndex !== undefined) key = SUB_KEY_BY_SOURCE[meta.source];
+else if (meta.source === 'fleet' || meta.source === 'defense') key = meta.source === 'defense' ? KEYS.DEFENSE_QTY : KEYS.SHIP_QTY;
+else key = overviewStorageKey(meta);
+if (!key) return;
+const prev = safeGet(key, null);
+if (meta.subIndex !== undefined) {
+const data = loadSubrows(key);
+const arr = Array.isArray(data[meta.storeIndex]) ? data[meta.storeIndex] : [];
+arr.splice(meta.subIndex, 1);
+if (arr.length) data[meta.storeIndex] = arr; else delete data[meta.storeIndex];
+safeSet(key, JSON.stringify(data));
+} else if (meta.source === 'fleet' || meta.source === 'defense') {
+const qtyMap = safeJsonParse(safeGet(key, '{}'), {});
+qtyMap[meta.shipId] = 0;
+safeSet(key, JSON.stringify(qtyMap));
+} else {
+const parsed = safeJsonParse(safeGet(key, 'null'), null);
+const arr = Array.isArray(parsed) ? parsed : [];
+arr[meta.storeIndex] = { from: 0, to: 0, planets: 1 };
+safeSet(key, JSON.stringify(arr));
+}
+resyncHiddenTable(meta.source);
+buildOverviewRows();
+scheduleGlobalUpdate();
+showUndoToast(() => {
+if (prev === null) safeRemove(key); else safeSet(key, prev);
+resyncHiddenTable(meta.source);
+buildOverviewRows();
+scheduleGlobalUpdate();
+});
+}
+/* ===== конец блока удаления строк ===== */
 function scheduleOverviewRebuild() {
 if (!isSumAllTabsMode || overviewRebuildScheduled) return;
 overviewRebuildScheduled = true;
@@ -2332,6 +2845,7 @@ function commitOverviewEdit(tr) {
 const ov = tr.ov;
 if (!ov) return;
 const meta = ov.meta;
+if (meta.subIndex !== undefined) { commitOverviewSubEdit(tr, ov, meta); return; }
 if (meta.source === 'fleet' || meta.source === 'defense') {
 const isDef = meta.source === 'defense';
 const qtyKey = isDef ? KEYS.DEFENSE_QTY : KEYS.SHIP_QTY;
@@ -2435,6 +2949,7 @@ if (el) el.classList.toggle('active', key === 'planet');
 });
 buildOverviewRows();
 } else {
+hideUndoToast();
 buildRowsBuildings();
 buildRowsResearch();
 buildRowsMoonBuildings();
@@ -2455,7 +2970,6 @@ recalcAll();
 }
 updateSumAllTabsRows();
 }
-
 const setPacksCountText = (value) => { const el = $('packsCount'); if (el) el.textContent = value; };
 function updateBoxesNeeded() {
 if (batchRecalc) return;
@@ -2539,7 +3053,6 @@ frag.appendChild(fieldDiv);
 box.replaceChildren(frag);
 attachBonusInputHandlers();
 }
-
 class PanZoomController {
 constructor(wrapperId, handleId, storageKey) {
 this.wrapper = $(wrapperId);
@@ -2691,21 +3204,27 @@ const originalRace = normalizeRace(lfSelect ? lfSelect.value : 'humans');
 isSumAllTabsMode = false;
 const checkbox = $('sumAllTabsCheckbox');
 if (checkbox) checkbox.checked = false;
+hideUndoToast();
 setOverviewMode(false);
 const preservedKeys = [KEYS.LANG, SETTINGS_KEY];
 Object.values(KEYS).forEach((k) => { if (!preservedKeys.includes(k)) safeRemove(k); });
+RACES.forEach((r) => {
+safeRemove(lfKey(KEYS.SUBROWS_LF_BUILD, r));
+safeRemove(lfKey(KEYS.SUBROWS_LF_RESEARCH, r));
+});
 ['og_calc_active_view', 'og_calc_active_building_tab', 'og_calc_active_lf_subtab_v1', 'options_expeditions',
 'og_expeditions_accordion_expanded', 'og_calc_expeditions_transform', 'og_calc_houses_race', 'og_calc_houses_transform', 'og_calc_active_fleet_subtab',
 'og_calc_table_size_v1', 'og_calc_table_size_v2'
 ].forEach((k) => safeRemove(k));
 try {
 Object.keys(localStorage)
-.filter((k) => k.startsWith('og_calc_lf_inputs') || BONUS_INPUT_IDS.some((id) => k === bonusKey(id) || k === 'og_calc' + id))
+.filter((k) => k.startsWith('og_calc_lf_inputs') || k.startsWith('og_calc_subrows_') || BONUS_INPUT_IDS.some((id) => k === bonusKey(id) || k === 'og_calc' + id))
 .forEach((k) => localStorage.removeItem(k));
 } catch (e) {}
 researchDiscounts = {};
 transportCapacities = { ...TRANSPORT_DEFAULTS };
 saveTransportCapacities();
+subCollapsed.clear();
 lfTotals = freshLfTotals();
 TOTALS.buildings = emptyTotals();
 TOTALS.moonBuildings = emptyTotals();
@@ -2783,7 +3302,6 @@ activateBuildingSubtab('planet', true);
 activateFleetSubtab('fleet', true);
 setActiveTab('buildings');
 }
-
 function unloadBackgroundVideo() {
 const v = $('bgVideo');
 if (!v) return;
@@ -2984,7 +3502,6 @@ toolbar.parentNode.insertBefore(row, toolbar);
 row.appendChild(toolbar);
 row.appendChild(wrap);
 }
-
 function loadSettings() {
 const data = safeJsonParse(safeGet(SETTINGS_KEY, 'null'), null);
 if (!data) {
@@ -3221,6 +3738,7 @@ function initApp() {
 safeRemove(LEGACY_PERF_KEY);
 safeRemove('og_calc_table_size_v1');
 safeRemove('og_calc_table_size_v2');
+injectSubrowStyles();
 currentTheme = clampTheme(parseInt(safeGet(KEYS.THEME, '0'), 10) || 0);
 researchDiscounts = loadResearchDiscounts();
 transportCapacities = loadTransportCapacities();
