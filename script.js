@@ -44,17 +44,28 @@ const LEGACY_PERF_KEY = 'og_calc_perf_mode_v1';
 const IMG = { root: 'images/', buildings: 'images/buildings/', orion: 'images/Orion/', research: 'images/research/', ships: 'images/ships/', defense: 'images/defense/' };
 const LANGUAGES = { en: 'English', ru: 'Русский', de: 'Deutsch', pl: 'Polski', es: 'Español', fr: 'Français', it: 'Italiano', nl: 'Nederlands', sk: 'Slovenčina', tr: 'Türkçe', pt: 'Português', bs: 'Bosanski' };
 const THEMES = [
+{ video: null, image: 'images/background6.jpg' },
+{ video: null, image: 'images/background.jpg' },
 { video: 'images/background2.webm', image: 'images/background2.jpg' },
 { video: 'images/background3.webm', image: 'images/background3.jpg' },
 { video: 'images/background4.webm', image: 'images/background4.jpg' },
-{ video: 'images/background.mp4', image: 'images/background.jpg' },
-{ video: null, image: 'images/background6.jpg' },
-{ video: null, image: 'images/background.jpg' }
+{ video: 'images/background.mp4', image: 'images/background.jpg' }
 ];
-const THEME_NAMES = ['Nebula', 'Aurora', 'Horizon', 'Classic', 'Nebula ⚡', 'Classic ⚡'];
+const THEME_NAMES = ['Nebula ⚡', 'Classic ⚡', 'Nebula', 'Aurora', 'Horizon', 'Classic'];
 const THEME_IMAGE_FALLBACK = 'images/background.jpg';
 const themeImageResolved = THEMES.map(() => THEME_IMAGE_FALLBACK);
 const clampTheme = (v) => (Number.isFinite(v) && v >= 0 && v < THEMES.length ? v : 0);
+const THEME_ORDER_KEY = 'og_calc_theme_order_v2';
+function migrateThemeOrder() {
+if (safeGet(THEME_ORDER_KEY, null) !== null) return;
+const raw = safeGet(KEYS.THEME, null);
+if (raw !== null) {
+const old = parseInt(raw, 10);
+const map = [2, 3, 4, 5, 0, 1];
+if (Number.isFinite(old) && map[old] !== undefined) safeSet(KEYS.THEME, String(map[old]));
+}
+safeSet(THEME_ORDER_KEY, '1');
+}
 const BUILDINGS = [
 { id: 1, img: 'metal_mine.png', base: { m: 60, c: 15, d: 0 }, factor: 1.5 },
 { id: 2, img: 'crystal_mine.png', base: { m: 48, c: 24, d: 0 }, factor: 1.6 },
@@ -167,7 +178,7 @@ const LF_TECH_COSTS = {
 2101: [10000, 6000, 1000, 0, 1000, 1.5, 1.5, 1.5, 0, 1.3], 2102: [7500, 12500, 5000, 0, 2000, 1.5, 1.5, 1.5, 0, 1.3],
 2103: [15000, 10000, 5000, 0, 2500, 1.5, 1.5, 1.5, 0, 1.3], 2104: [20000, 15000, 7500, 0, 3500, 1.3, 1.3, 1.3, 0, 1.4],
 2105: [25000, 20000, 10000, 0, 4500, 1.5, 1.5, 1.5, 0, 1.3], 2106: [50000, 50000, 20000, 0, 5000, 1.5, 1.5, 1.5, 0, 1.3],
-2107: [70000, 40000, 20000, 0, 5500, 1.5, 1.5, 1.5, 0, 1.3], 2108: [160000, 120000, 50000, 0, 6000, 1.5, 1.5, 1.5, 0, 1.4],
+2107: [70000, 40000, 20000, 0, 5500, 1.3, 1.3, 1.3, 0, 1.3], 2108: [160000, 120000, 50000, 0, 6000, 1.5, 1.5, 1.5, 0, 1.4],
 2109: [75000, 55000, 25000, 0, 6500, 1.5, 1.5, 1.5, 0, 1.3], 2110: [85000, 40000, 35000, 0, 7000, 1.5, 1.5, 1.5, 0, 1.3],
 2111: [120000, 30000, 25000, 0, 7500, 1.5, 1.5, 1.5, 0, 1.3], 2112: [100000, 40000, 30000, 0, 8000, 1.5, 1.5, 1.5, 0, 1.3],
 2113: [200000, 100000, 100000, 0, 8500, 1.2, 1.2, 1.2, 0, 1.3], 2114: [220000, 110000, 110000, 0, 9000, 1.3, 1.3, 1.3, 0, 1.3],
@@ -184,7 +195,7 @@ const LF_TECH_COSTS = {
 3105: [160000, 120000, 50000, 0, 4500, 1.5, 1.5, 1.5, 0, 1.4], 3106: [50000, 50000, 20000, 0, 5000, 1.3, 1.3, 1.3, 0, 1.3],
 3107: [70000, 40000, 20000, 0, 5500, 1.3, 1.3, 1.3, 0, 1.3], 3108: [160000, 120000, 50000, 0, 6000, 1.5, 1.5, 1.5, 0, 1.4],
 3109: [160000, 120000, 50000, 0, 6500, 1.5, 1.5, 1.5, 0, 1.4], 3110: [85000, 40000, 35000, 0, 7000, 1.2, 1.2, 1.2, 0, 1.3],
-3111: [120000, 30000, 25000, 0, 7500, 1.3, 1.3, 1.3, 0, 1.3], 3112: [160000, 120000, 50000, 0, 8000, 1.5, 1.5, 1.5, 0, 1.4],
+3111: [120000, 30000, 25000, 0, 7500, 1.5, 1.5, 1.5, 0, 1.3], 3112: [160000, 120000, 50000, 0, 8000, 1.5, 1.5, 1.5, 0, 1.4],
 3113: [200000, 100000, 100000, 0, 8500, 1.5, 1.5, 1.5, 0, 1.3], 3114: [160000, 120000, 50000, 0, 9000, 1.5, 1.5, 1.5, 0, 1.4],
 3115: [320000, 240000, 100000, 0, 9500, 1.5, 1.5, 1.5, 0, 1.4], 3116: [320000, 240000, 100000, 0, 10000, 1.5, 1.5, 1.5, 0, 1.4],
 3117: [500000, 300000, 200000, 0, 13000, 1.5, 1.5, 1.5, 0, 1.3], 3118: [300000, 180000, 120000, 0, 11000, 1.7, 1.7, 1.7, 0, 1.4],
@@ -305,7 +316,7 @@ return (!Number.isFinite(s) || s > MAX_CALC_VALUE) ? MAX_CALC_VALUE : s;
 };
 const convertToMetal = (m, c, d) => (m || 0) + (c || 0) * CONFIG.METAL_EQ_CRYSTAL + (d || 0) * CONFIG.METAL_EQ_DEUT;
 const normalizeRace = (race) => (RACES.includes(race) ? race : 'humans');
-const lfKey = (base, race) => base + '_' + race;
+const lfKey = (base, race) => base + ' ' + race;
 const bonusKey = (id) => 'og_calc' + id;
 const sanitizeInput = (v) => (!v ? '' : String(v).replace(/[^0-9]/g, '').slice(0, 15));
 const currentLang = () => { const s = safeGet(KEYS.LANG, 'ru'); return LANGUAGES[s] ? s : 'ru'; };
@@ -1031,10 +1042,18 @@ const buildingId = data.id || (idx + 1);
 const rdc = (useMrc && mrcLevel > 0 && MRC_BUILDING_IDS.has(buildingId)) ? 0.005 * mrcLevel : 0;
 const main = rangeOf(refs);
 const sum = geomSum(data.base, data.factor, main.from, main.to, rdc);
-let m = clampCalc(sum.m * main.mult);
-let c = clampCalc(sum.c * main.mult);
-let d = clampCalc(sum.d * main.mult);
-let p = clampCalc((m + c + d) / 1000);
+const m = clampCalc(sum.m * main.mult);
+const c = clampCalc(sum.c * main.mult);
+const d = clampCalc(sum.d * main.mult);
+const p = clampCalc((m + c + d) / 1000);
+updateResourceCell(refs.m, m);
+updateResourceCell(refs.c, c);
+updateResourceCell(refs.d, d);
+refs.p.textContent = formatNumberWithDots(p);
+tm = addCapped(tm, m);
+tc = addCapped(tc, c);
+td = addCapped(td, d);
+tp = addCapped(tp, p);
 if (hasSubs) {
 getSubRows(tbody, idx).forEach((sub) => {
 const sr = sub.refs;
@@ -1049,20 +1068,12 @@ updateResourceCell(sr.m, sm);
 updateResourceCell(sr.c, sc);
 updateResourceCell(sr.d, sd);
 sr.p.textContent = formatNumberWithDots(sp);
-m = addCapped(m, sm);
-c = addCapped(c, sc);
-d = addCapped(d, sd);
-p = addCapped(p, sp);
+tm = addCapped(tm, sm);
+tc = addCapped(tc, sc);
+td = addCapped(td, sd);
+tp = addCapped(tp, sp);
 });
 }
-updateResourceCell(refs.m, m);
-updateResourceCell(refs.c, c);
-updateResourceCell(refs.d, d);
-refs.p.textContent = formatNumberWithDots(p);
-tm = addCapped(tm, m);
-tc = addCapped(tc, c);
-td = addCapped(td, d);
-tp = addCapped(tp, p);
 });
 const totalMetal = clampCalc(convertToMetal(tm, tc, td));
 if (sumIds) {
@@ -1122,10 +1133,18 @@ const costOf = (from, to) => (to > from)
 ? (isBuilding ? getBuildCostLF(techId, from, to, 0, bldRdc) : getBuildCostLF(techId, from, to, rsrRdc, 0))
 : [0, 0, 0];
 const cost = costOf(main.from, main.to);
-let m = clampCalc(cost[0] * planets);
-let c = clampCalc(cost[1] * planets);
-let d = clampCalc(cost[2] * planets);
-let p = clampCalc((cost[0] + cost[1] + cost[2]) / 1000 * planets);
+const m = clampCalc(cost[0] * planets);
+const c = clampCalc(cost[1] * planets);
+const d = clampCalc(cost[2] * planets);
+const p = clampCalc((cost[0] + cost[1] + cost[2]) / 1000 * planets);
+updateResourceCell(refs.m, m);
+updateResourceCell(refs.c, c);
+updateResourceCell(refs.d, d);
+refs.p.textContent = formatNumberWithDots(p);
+tm = addCapped(tm, m);
+tc = addCapped(tc, c);
+td = addCapped(td, d);
+tp = addCapped(tp, p);
 getSubRows(tbody, tr.dataset.index).forEach((sub) => {
 const sr = sub.refs;
 if (!sr) return;
@@ -1140,19 +1159,11 @@ updateResourceCell(sr.m, sm);
 updateResourceCell(sr.c, scr);
 updateResourceCell(sr.d, sd);
 sr.p.textContent = formatNumberWithDots(sp);
-m = addCapped(m, sm);
-c = addCapped(c, scr);
-d = addCapped(d, sd);
-p = addCapped(p, sp);
+tm = addCapped(tm, sm);
+tc = addCapped(tc, scr);
+td = addCapped(td, sd);
+tp = addCapped(tp, sp);
 });
-updateResourceCell(refs.m, m);
-updateResourceCell(refs.c, c);
-updateResourceCell(refs.d, d);
-refs.p.textContent = formatNumberWithDots(p);
-tm = addCapped(tm, m);
-tc = addCapped(tc, c);
-td = addCapped(td, d);
-tp = addCapped(tp, p);
 });
 const suf = isBuilding ? 'LfB' : 'LfR';
 const totalMetal = clampCalc(convertToMetal(tm, tc, td));
@@ -1225,7 +1236,6 @@ const tmTotalEl = $('tmTotal');
 if (tmTotalEl) tmTotalEl.textContent = normalizeLocalizedText(getDict().totalTMLabel || 'Итого:') + ' ' + formatNumberWithDots(totalTM);
 scheduleGlobalUpdate();
 }
-/* ===== ПОДСТРОКИ (доп. диапазоны уровней): постройки + формы жизни ===== */
 const SUB_TABLES = {
 tbodyBuildings: { key: KEYS.SUBROWS_BUILD, recalc: () => recalcAllBuildings(), source: 'buildings' },
 tbodyMoonBuildings: { key: KEYS.SUBROWS_MOON, recalc: () => recalcAllMoonBuildings(), source: 'moon' },
@@ -1249,28 +1259,30 @@ function injectSubrowStyles() {
 if (document.getElementById('subrows-style')) return;
 const st = document.createElement('style');
 st.id = 'subrows-style';
-st.textContent = ''
-+ '.name-cell--expandable{cursor:pointer;}'
-+ '.subrow-add-btn{margin-left:8px;padding:0 6px;min-width:22px;height:18px;font-family:var(--font-display);font-size:10px;font-weight:700;line-height:1;color:var(--crystal-bright);background:rgba(94,200,255,0.10);border:1px solid rgba(94,200,255,0.45);border-radius:999px;cursor:pointer;vertical-align:middle;opacity:0;visibility:hidden;pointer-events:none;transform:scale(0.6);transition:opacity 0.15s ease,transform 0.15s ease,visibility 0.15s,background var(--transition),box-shadow var(--transition);}'
-+ 'tr:hover>td .subrow-add-btn,tr:focus-within>td .subrow-add-btn,.subrow-add-btn.subrow-add-btn--pinned{opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);}'
-+ '.subrow-add-btn:hover{background:rgba(94,200,255,0.25);box-shadow:var(--glow-crystal);}'
-+ 'tr.sub-row>td{background:rgba(94,200,255,0.05);border-top:1px dashed rgba(94,200,255,0.25);}'
-+ 'tr.sub-row:hover>td{background:rgba(94,200,255,0.10);}'
-+ 'tr.sub-row .name-cell{padding-left:22px !important;color:var(--text-secondary);box-shadow:inset 3px 0 0 rgba(94,200,255,0.5);}'
-+ 'tr.sub-row .name-cell .icon{width:18px !important;height:18px !important;opacity:0.85;}'
-+ '.sub-arrow{margin-right:6px;color:var(--crystal);font-weight:700;}'
-+ '.subrow-remove-btn{margin-left:8px;width:18px;height:18px;padding:0;font-size:10px;line-height:1;color:var(--danger);background:rgba(255,93,93,0.10);border:1px solid rgba(255,93,93,0.5);border-radius:4px;cursor:pointer;vertical-align:middle;}'
-+ '.subrow-remove-btn:hover{background:rgba(255,93,93,0.3);}'
-+ 'tr.sub-row.sub-collapsed{display:none;}'
-+ '.ov-del-btn{margin-left:8px;width:18px;height:18px;padding:0;font-size:10px;line-height:1;color:var(--danger);background:rgba(255,93,93,0.10);border:1px solid rgba(255,93,93,0.5);border-radius:4px;cursor:pointer;vertical-align:middle;transition:background var(--transition),box-shadow var(--transition),transform var(--transition);}'
-+ '.ov-del-btn:hover{background:rgba(255,93,93,0.32);box-shadow:0 0 10px rgba(255,93,93,0.45);transform:scale(1.08);}'
-+ '.ov-del-btn:active{transform:scale(0.92);}'
-+ '.ov-undo-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:10006;display:flex;align-items:center;gap:12px;padding:9px 14px;background:rgba(14,22,38,0.97);border:1px solid rgba(255,93,93,0.5);border-radius:999px;box-shadow:0 14px 30px rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity 0.18s ease,transform 0.18s ease;}'
-+ '.ov-undo-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}'
-+ '.ov-undo-toast span{font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;}'
-+ '.ov-undo-btn{padding:4px 12px;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--crystal-bright);background:rgba(94,200,255,0.12);border:1px solid rgba(94,200,255,0.5);border-radius:999px;cursor:pointer;transition:background var(--transition);}'
-+ '.ov-undo-btn:hover{background:rgba(94,200,255,0.26);}'
-+ '@media (hover:none){.subrow-add-btn{opacity:1;visibility:visible;pointer-events:auto;transform:none;}}';
+st.textContent = '' +
+'.name-cell--expandable{cursor:pointer;}' +
+'.subrow-add-btn,.subrow-toggle-btn{margin-left:6px;min-width:20px;height:18px;padding:0 3px;font-family:var(--font-display);font-size:10px;font-weight:700;line-height:1;color:var(--crystal-bright);background:linear-gradient(180deg,#1a2a44,#13203a);border:1px solid var(--border-input);border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.07);cursor:pointer;vertical-align:middle;}' +
+'.subrow-add-btn:hover,.subrow-toggle-btn:hover{color:#fff;border-color:var(--accent-hover);background:linear-gradient(180deg,#223554,#182742);box-shadow:var(--glow-crystal),inset 0 1px 0 rgba(255,255,255,0.08);}' +
+'.subrow-add-btn{opacity:0;visibility:hidden;pointer-events:none;transform:scale(0.6);transition:opacity 0.15s ease,transform 0.15s ease,visibility 0.15s,background var(--transition),border-color var(--transition),box-shadow var(--transition),color var(--transition);}' +
+'tr:hover>td .subrow-add-btn,tr:focus-within>td .subrow-add-btn{opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);}' +
+'.subrow-toggle-btn{transition:background var(--transition),border-color var(--transition),box-shadow var(--transition),color var(--transition);}' +
+'tr.sub-row>td{background:rgba(94,200,255,0.05);border-top:1px dashed rgba(94,200,255,0.25);}' +
+'tr.sub-row:hover>td{background:rgba(94,200,255,0.10);}' +
+'tr.sub-row .name-cell{padding-left:22px !important;color:var(--text-secondary);box-shadow:inset 3px 0 0 rgba(94,200,255,0.5);}' +
+'tr.sub-row .name-cell .icon{width:18px !important;height:18px !important;opacity:0.85;}' +
+'.sub-arrow{margin-right:6px;color:var(--crystal);font-weight:700;}' +
+'.subrow-remove-btn{margin-left:8px;width:18px;height:18px;padding:0;font-size:10px;line-height:1;color:var(--danger);background:rgba(255,93,93,0.10);border:1px solid rgba(255,93,93,0.5);border-radius:4px;cursor:pointer;vertical-align:middle;}' +
+'.subrow-remove-btn:hover{background:rgba(255,93,93,0.3);}' +
+'tr.sub-row.sub-collapsed{display:none;}' +
+'.ov-del-btn{margin-left:8px;width:18px;height:18px;padding:0;font-size:10px;line-height:1;color:var(--danger);background:rgba(255,93,93,0.10);border:1px solid rgba(255,93,93,0.5);border-radius:4px;cursor:pointer;vertical-align:middle;transition:background var(--transition),box-shadow var(--transition),transform var(--transition);}' +
+'.ov-del-btn:hover{background:rgba(255,93,93,0.32);box-shadow:0 0 10px rgba(255,93,93,0.45);transform:scale(1.08);}' +
+'.ov-del-btn:active{transform:scale(0.92);}' +
+'.ov-undo-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:10006;display:flex;align-items:center;gap:12px;padding:9px 14px;background:rgba(14,22,38,0.97);border:1px solid rgba(255,93,93,0.5);border-radius:999px;box-shadow:0 14px 30px rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity 0.18s ease,transform 0.18s ease;}' +
+'.ov-undo-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}' +
+'.ov-undo-toast span{font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;}' +
+'.ov-undo-btn{padding:4px 12px;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--crystal-bright);background:rgba(94,200,255,0.12);border:1px solid rgba(94,200,255,0.5);border-radius:999px;cursor:pointer;transition:background var(--transition);}' +
+'.ov-undo-btn:hover{background:rgba(94,200,255,0.26);}' +
+'@media (hover:none){.subrow-add-btn{opacity:1;visibility:visible;pointer-events:auto;transform:none;}}';
 document.head.appendChild(st);
 }
 function loadSubrows(key) {
@@ -1396,16 +1408,30 @@ if (tr.refs.from) tr.refs.from.focus();
 function updateSubBadges(tbody) {
 if (!tbody) return;
 tbody.querySelectorAll('tr[data-index]').forEach((tr) => {
-const btn = tr.querySelector('.subrow-add-btn');
-if (!btn) return;
+const addBtn = tr.querySelector('.subrow-add-btn');
+const togBtn = tr.querySelector('.subrow-toggle-btn');
+if (!addBtn && !togBtn) return;
 const idx = tr.dataset.index;
 const n = getSubRows(tbody, idx).length;
 const collapsed = subCollapsed.has(tbody.id + ':' + idx);
-btn.textContent = n > 0 ? (collapsed ? '▸' : '▾') + n : '＋';
-btn.classList.toggle('subrow-add-btn--pinned', n > 0);
-btn.title = subT('add');
-if (tr.children[0]) tr.children[0].title = n > 0 ? subT('toggle') : subT('add');
+if (addBtn) { addBtn.textContent = '＋'; addBtn.title = subT('add'); }
+if (togBtn) {
+togBtn.textContent = (collapsed ? '▸' : '▾') + n;
+togBtn.title = subT('toggle');
+togBtn.style.display = n > 0 ? '' : 'none';
+}
+if (tr.children[0]) tr.children[0].title = n > 0 ? subT('toggle') : '';
 });
+}
+function toggleSubRows(tbodyId, idx) {
+const tbody = $(tbodyId);
+if (!tbody) return;
+const subs = getSubRows(tbody, idx);
+if (!subs.length) return;
+const key = tbodyId + ':' + idx;
+if (subCollapsed.has(key)) subCollapsed.delete(key); else subCollapsed.add(key);
+subs.forEach((r) => r.classList.toggle('sub-collapsed', subCollapsed.has(key)));
+updateSubBadges(tbody);
 }
 function decorateSubrows(tbodyId) {
 const tbody = $(tbodyId);
@@ -1417,20 +1443,19 @@ const idx = Number(tr.dataset.index);
 const nameCell = tr.children[0];
 if (nameCell && !nameCell.querySelector('.subrow-add-btn')) {
 nameCell.classList.add('name-cell--expandable');
+const tog = document.createElement('button');
+tog.type = 'button';
+tog.className = 'subrow-toggle-btn';
+tog.style.display = 'none';
 const btn = document.createElement('button');
 btn.type = 'button';
 btn.className = 'subrow-add-btn';
 btn.textContent = '＋';
 btn.title = subT('add');
-nameCell.appendChild(btn);
+nameCell.append(tog, btn);
 nameCell.addEventListener('click', (e) => {
 if (e.target.closest('button,input')) return;
-const subs = getSubRows(tbody, idx);
-if (!subs.length) { addSubRow(tbodyId, idx); return; }
-const key = tbodyId + ':' + idx;
-if (subCollapsed.has(key)) subCollapsed.delete(key); else subCollapsed.add(key);
-subs.forEach((r) => r.classList.toggle('sub-collapsed', subCollapsed.has(key)));
-updateSubBadges(tbody);
+toggleSubRows(tbodyId, idx);
 });
 }
 const arr = stored[idx];
@@ -1449,6 +1474,13 @@ if (tr) tr.remove();
 saveSubrows(tbodyId);
 meta.recalc();
 updateSubBadges(tbody);
+return;
+}
+const tog = e.target.closest('.subrow-toggle-btn');
+if (tog) {
+e.stopPropagation();
+const row = tog.closest('tr[data-index]');
+if (row) toggleSubRows(tbodyId, Number(row.dataset.index));
 return;
 }
 const add = e.target.closest('.subrow-add-btn');
@@ -1509,7 +1541,6 @@ ov.pTd.textContent = formatNumberWithDots(cost.p);
 refreshOverviewCategoryTotals(meta.source);
 scheduleGlobalUpdate();
 }
-/* ===== конец блока подстрок ===== */
 function recalcAll() {
 batchRecalc = true;
 recalcAllBuildings();
@@ -1551,7 +1582,7 @@ tdName.appendChild(nameSpan);
 const tdQty = document.createElement('td');
 const qtyInput = document.createElement('input');
 qtyInput.type = 'text';
-qtyInput.pattern = '[0-9.]*';
+qtyInput.pattern = '[0-9.]';
 qtyInput.value = qtyValue ? formatWithDotsRaw(qtyValue) : '';
 qtyInput.dataset[qtyAttr] = id;
 tdQty.appendChild(qtyInput);
@@ -2055,8 +2086,8 @@ if (saved !== null && $(id)) $(id).value = String(parseNumberInput(saved));
 }
 function migrateLegacyKeys() {
 RACES.forEach((race) => {
-migrateKey('og_calc_inputs_research_v1_' + race, lfKey(KEYS.LF_INPUTS_RESEARCH, race));
-migrateKey(KEYS.LF_INPUTS_BUILD + '_' + race, lfKey(KEYS.LF_INPUTS_BUILD, race));
+migrateKey('og_calc_inputs_research_v1 ' + race, lfKey(KEYS.LF_INPUTS_RESEARCH, race));
+migrateKey(KEYS.LF_INPUTS_BUILD + ' ' + race, lfKey(KEYS.LF_INPUTS_BUILD, race));
 migrateKey(KEYS.LF_INPUTS_RESEARCH + '_' + race, lfKey(KEYS.LF_INPUTS_RESEARCH, race));
 });
 BONUS_INPUT_IDS.forEach((id) => migrateKey('og_calc' + id, bonusKey(id)));
@@ -2268,15 +2299,56 @@ const names = opts.research
 const useMrc = opts.buildings && !opts.moon && !opts.orion && currentLifeformRace === 'rocktal';
 const mrcLevel = useMrc ? parseNumberInput(safeGet(bonusKey('mrcLevel'), '0')) : 0;
 const source = opts.orion ? 'orion' : opts.moon ? 'moon' : opts.research ? 'research' : 'buildings';
+const subMap = {};
+subMap[KEYS.INPUTS_BUILD] = { sk: KEYS.SUBROWS_BUILD, source: 'buildings' };
+subMap[KEYS.INPUTS_MOON_BUILD] = { sk: KEYS.SUBROWS_MOON, source: 'moon' };
+subMap[KEYS.INPUTS_ORION_BUILD] = { sk: KEYS.SUBROWS_ORION, source: 'orion' };
+const subInfo = opts.research ? null : subMap[key];
+const storedSubs = subInfo ? loadSubrows(subInfo.sk) : null;
 const rows = [];
-data.forEach((rec, i) => {
+const pushSubRows = (pIdx) => {
+if (!storedSubs) return;
+const d = dataArray[pIdx];
+const arr = storedSubs[pIdx];
+if (!d || !Array.isArray(arr)) return;
+arr.forEach((rec, si) => {
 if (!rec) return;
-const bIdx = order ? order[i] : i;
-const d = dataArray[bIdx];
-if (!d) return;
 const from = Math.min(Number(rec.from) || 0, CONFIG.MAX_LEVEL);
 let to = Math.max(from, Math.min(Number(rec.to) || 0, CONFIG.MAX_LEVEL));
 if (to <= 0) return;
+if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
+const planets = subInfo.source === 'orion' ? 1 : Math.max(1, Number(rec.planets) || 1);
+const cost = overviewRowCost({ source: subInfo.source, dataIdx: pIdx }, from, to, planets);
+if (cost.m + cost.c + cost.d <= 0) return;
+const baseName = subInfo.source === 'buildings' ? (names[pIdx] || '') : (dict[(subInfo.source === 'moon' ? 'moon_' : 'orion_') + d.id] || d.name || '');
+rows.push({
+icon: (subInfo.source === 'orion' ? IMG.orion : IMG.buildings) + d.img,
+name: normalizeLocalizedText(baseName),
+isSub: true,
+from,
+to,
+planets: subInfo.source === 'orion' ? null : planets,
+discount: 0,
+discountLabel: '',
+m: cost.m,
+c: cost.c,
+d: cost.d,
+p: cost.p,
+source: subInfo.source,
+storeIndex: pIdx,
+subIndex: si,
+dataIdx: pIdx
+});
+});
+};
+data.forEach((rec, i) => {
+const bIdx = order ? order[i] : i;
+const d = dataArray[bIdx];
+if (!d) return;
+if (rec) {
+const from = Math.min(Number(rec.from) || 0, CONFIG.MAX_LEVEL);
+let to = Math.max(from, Math.min(Number(rec.to) || 0, CONFIG.MAX_LEVEL));
+if (to > 0) {
 if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
 const mult = Math.max(1, Number(rec.planets) || 1);
 let rdc = 0;
@@ -2293,7 +2365,7 @@ const sum = geomSum(d.base, d.factor, from, to, rdc);
 const m = clampCalc(sum.m * mult);
 const c = clampCalc(sum.c * mult);
 const d2 = clampCalc(sum.d * mult);
-if (m + c + d2 <= 0) return;
+if (m + c + d2 > 0) {
 const rawName = opts.orion ? (dict['orion_' + d.id] || d.name) : opts.moon ? (dict['moon_' + d.id] || d.name) : (names[bIdx] || '');
 rows.push({
 icon: (opts.orion ? IMG.orion : opts.research ? IMG.research : IMG.buildings) + d.img,
@@ -2311,50 +2383,11 @@ source,
 storeIndex: i,
 dataIdx: bIdx
 });
-});
-const subMap = {};
-subMap[KEYS.INPUTS_BUILD] = { sk: KEYS.SUBROWS_BUILD, source: 'buildings' };
-subMap[KEYS.INPUTS_MOON_BUILD] = { sk: KEYS.SUBROWS_MOON, source: 'moon' };
-subMap[KEYS.INPUTS_ORION_BUILD] = { sk: KEYS.SUBROWS_ORION, source: 'orion' };
-const sm = subMap[key];
-if (sm && !opts.research) {
-const stored = loadSubrows(sm.sk);
-const bNames = window.getBuildingNames ? window.getBuildingNames(currentLang()) : [];
-Object.keys(stored).forEach((pKey) => {
-const pIdx = Number(pKey);
-const d = dataArray[pIdx];
-const arr = stored[pKey];
-if (!d || !Array.isArray(arr)) return;
-arr.forEach((rec, si) => {
-if (!rec) return;
-const from = Math.min(Number(rec.from) || 0, CONFIG.MAX_LEVEL);
-let to = Math.max(from, Math.min(Number(rec.to) || 0, CONFIG.MAX_LEVEL));
-if (to <= 0) return;
-if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
-const planets = sm.source === 'orion' ? 1 : Math.max(1, Number(rec.planets) || 1);
-const cost = overviewRowCost({ source: sm.source, dataIdx: pIdx }, from, to, planets);
-if (cost.m + cost.c + cost.d <= 0) return;
-const baseName = sm.source === 'buildings' ? (bNames[pIdx] || '') : (dict[(sm.source === 'moon' ? 'moon_' : 'orion_') + d.id] || d.name || '');
-rows.push({
-icon: (sm.source === 'orion' ? IMG.orion : IMG.buildings) + d.img,
-name: '↳ ' + normalizeLocalizedText(baseName),
-from,
-to,
-planets: sm.source === 'orion' ? null : planets,
-discount: 0,
-discountLabel: '',
-m: cost.m,
-c: cost.c,
-d: cost.d,
-p: cost.p,
-source: sm.source,
-storeIndex: pIdx,
-subIndex: si,
-dataIdx: pIdx
-});
-});
-});
 }
+}
+}
+pushSubRows(bIdx);
+});
 return rows;
 }
 function overviewLfRows(race, isBuilding) {
@@ -2366,6 +2399,7 @@ const prefix = RACE_PREFIX[race] + (isBuilding ? '0' : '1');
 const maxItems = isBuilding ? 12 : 18;
 const { bld, rsr, mrc } = getLfRaceDiscounts(race);
 const source = 'lf ' + race + ' ' + (isBuilding ? 'b' : 'r');
+const storedSubs = loadSubrows(lfKey(isBuilding ? KEYS.SUBROWS_LF_BUILD : KEYS.SUBROWS_LF_RESEARCH, race));
 const rows = [];
 const pushRow = (techId, from, to, planets, subIndex, storeIndex) => {
 const bldRdc = bld + ((techId === 2001 || techId === 2002) ? mrc : 0);
@@ -2379,7 +2413,8 @@ rows.push({
 icon: isBuilding
 ? 'images/lifeforms/buildings/' + race + '/' + (LF_BUILDING_FILENAMES[techId] || techId + '.png')
 : 'images/lifeforms/research/' + race + '/' + (LF_RESEARCH_FILENAMES[techId] || techId + '.png'),
-name: (subIndex === undefined ? '' : '↳ ') + baseName,
+name: baseName,
+isSub: subIndex !== undefined,
 from,
 to,
 planets,
@@ -2393,22 +2428,9 @@ subIndex,
 techId
 });
 };
-for (let i = 1; i <= maxItems; i++) {
-const techId = Number(prefix + String(i).padStart(2, '0'));
-if (!LF_TECH_COSTS[techId]) continue;
-const rec = data[i - 1] || {};
-const from = Math.min(Number(rec.from) || 0, CONFIG.MAX_LEVEL);
-let to = Math.max(from, Math.min(Number(rec.to) || 0, CONFIG.MAX_LEVEL));
-if (to <= 0) continue;
-if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
-const planets = Math.max(1, Number(rec.planets) || 1);
-pushRow(techId, from, to, planets, undefined, i - 1);
-}
-const storedSubs = loadSubrows(lfKey(isBuilding ? KEYS.SUBROWS_LF_BUILD : KEYS.SUBROWS_LF_RESEARCH, race));
-Object.keys(storedSubs).forEach((pKey) => {
-const idx = Number(pKey);
+const pushSubRows = (idx) => {
 const techId = Number(prefix + String(idx + 1).padStart(2, '0'));
-const arr = storedSubs[pKey];
+const arr = storedSubs[idx];
 if (!LF_TECH_COSTS[techId] || !Array.isArray(arr)) return;
 arr.forEach((rec, si) => {
 if (!rec) return;
@@ -2418,7 +2440,19 @@ if (to <= 0) return;
 if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
 pushRow(techId, from, to, Math.max(1, Number(rec.planets) || 1), si, idx);
 });
-});
+};
+for (let i = 1; i <= maxItems; i++) {
+const techId = Number(prefix + String(i).padStart(2, '0'));
+if (!LF_TECH_COSTS[techId]) continue;
+const rec = data[i - 1] || {};
+const from = Math.min(Number(rec.from) || 0, CONFIG.MAX_LEVEL);
+let to = Math.max(from, Math.min(Number(rec.to) || 0, CONFIG.MAX_LEVEL));
+if (to > 0) {
+if (to - from > CONFIG.MAX_LEVEL_SPAN) to = from + CONFIG.MAX_LEVEL_SPAN;
+pushRow(techId, from, to, Math.max(1, Number(rec.planets) || 1), undefined, i - 1);
+}
+pushSubRows(i - 1);
+}
 return rows;
 }
 function overviewFleetRows() {
@@ -2482,10 +2516,16 @@ return normalizeLocalizedText(dict.tabBuildings || source);
 }
 function createOverviewRow(r) {
 const tr = document.createElement('tr');
-tr.className = 'overview-list-row';
+tr.className = 'overview-list-row' + (r.isSub ? ' overview-sub-row' : '');
 tr.dataset.source = r.source;
 const tdName = document.createElement('td');
 tdName.className = 'name-cell';
+if (r.isSub) {
+const ar = document.createElement('span');
+ar.className = 'sub-arrow';
+ar.textContent = '↳';
+tdName.appendChild(ar);
+}
 tdName.appendChild(makeIcon(r.icon, r.name, 20));
 tdName.appendChild(document.createTextNode(r.name));
 const srcTag = document.createElement('span');
@@ -2580,7 +2620,6 @@ ov.last = { m: r.m, c: r.c, d: r.d, p: r.p };
 tr.ov = ov;
 return tr;
 }
-/* ===== Удаление строк в режиме «Сумма по всем вкладкам» + отмена ===== */
 const OV_TEXTS = {
 ru: { del: 'Удалить строку из суммы', deleted: 'Строка удалена из суммы', undo: 'Отменить' },
 en: { del: 'Remove row from the sum', deleted: 'Row removed from the sum', undo: 'Undo' }
@@ -2686,7 +2725,6 @@ buildOverviewRows();
 scheduleGlobalUpdate();
 });
 }
-/* ===== конец блока удаления строк ===== */
 function scheduleOverviewRebuild() {
 if (!isSumAllTabsMode || overviewRebuildScheduled) return;
 overviewRebuildScheduled = true;
@@ -3218,7 +3256,7 @@ safeRemove(lfKey(KEYS.SUBROWS_LF_RESEARCH, r));
 ].forEach((k) => safeRemove(k));
 try {
 Object.keys(localStorage)
-.filter((k) => k.startsWith('og_calc_lf_inputs') || k.startsWith('og_calc_subrows_') || BONUS_INPUT_IDS.some((id) => k === bonusKey(id) || k === 'og_calc' + id))
+.filter((k) => k.startsWith('og_calc_lf_inputs') || k.startsWith('og_calc_subrows') || BONUS_INPUT_IDS.some((id) => k === bonusKey(id) || k === 'og_calc' + id))
 .forEach((k) => localStorage.removeItem(k));
 } catch (e) {}
 researchDiscounts = {};
@@ -3739,6 +3777,7 @@ safeRemove(LEGACY_PERF_KEY);
 safeRemove('og_calc_table_size_v1');
 safeRemove('og_calc_table_size_v2');
 injectSubrowStyles();
+migrateThemeOrder();
 currentTheme = clampTheme(parseInt(safeGet(KEYS.THEME, '0'), 10) || 0);
 researchDiscounts = loadResearchDiscounts();
 transportCapacities = loadTransportCapacities();
