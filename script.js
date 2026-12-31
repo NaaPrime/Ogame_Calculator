@@ -1290,6 +1290,7 @@ const d = safeJsonParse(safeGet(key, '{}'), {});
 return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
 }
 function saveSubrows(tbodyId) {
+if (isSumAllTabsMode) return;
 const tbody = $(tbodyId);
 const meta = SUB_TABLES[tbodyId];
 if (!tbody || !meta) return;
@@ -2037,6 +2038,7 @@ const rows = collectRowData(selector);
 if (rows.length) safeSet(key, JSON.stringify(rows));
 }
 function saveAllInputsBeforeSwitch() {
+if (isSumAllTabsMode) return;
 saveInputRowsFromSelector('#tbodyBuildings tr[data-index]', KEYS.INPUTS_BUILD);
 saveInputRowsFromSelector('#tbodyResearch tr[data-index]', KEYS.INPUTS_RESEARCH);
 saveInputRowsFromSelector('#tbodyMoonBuildings tr[data-index]', KEYS.INPUTS_MOON_BUILD);
@@ -2757,7 +2759,6 @@ lfTotals[race].research = acc['lf ' + race + ' r'] || emptyTotals();
 function buildOverviewRows() {
 const tbody = $('tbodyBuildings');
 if (!tbody) return;
-saveAllInputsBeforeSwitch();
 const rows = [];
 overviewStoredRows(KEYS.INPUTS_BUILD, BUILDINGS, BUILDING_ORDER, { buildings: true }).forEach((r) => rows.push(r));
 overviewStoredRows(KEYS.INPUTS_MOON_BUILD, MOON_BUILDINGS, null, { buildings: true, moon: true }).forEach((r) => rows.push(r));
@@ -2955,6 +2956,7 @@ refreshOverviewCategoryTotals(meta.source);
 scheduleGlobalUpdate();
 }
 function setOverviewMode(on) {
+if (on && !isSumAllTabsMode) saveAllInputsBeforeSwitch();
 isSumAllTabsMode = !!on;
 const hide = isSumAllTabsMode ? 'none' : '';
 const tabsLeft = document.querySelector('.tabs-left');
